@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hub de Campo — COAL, Notas e Notificações</title>
+<style>
+:root{--bg:#0b121c;--s:#121c2a;--s2:#182538;--ink:#e8eef6;--mut:#98a9bf;--pri:#38bdf8;--pi:#06131f;--bd:#25364d;--okb:rgba(22,101,52,.28);--oki:#86efac;--wb:rgba(153,27,27,.3);--wi:#fca5a5}
+body[data-theme=light]{--bg:#eef2f6;--s:#fff;--s2:#f7f9fc;--ink:#132238;--mut:#5a687c;--pri:#0b5a8a;--pi:#fff;--bd:#d7dfe9;--okb:#e7f6ee;--oki:#166534;--wb:#fdecec;--wi:#a61b1b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:9;background:var(--s);border-bottom:1px solid var(--bd);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:1rem}h2{margin:0 0 4px;font-size:1.1rem}h3{margin:12px 0 8px;font-size:.95rem;color:var(--pri)}
+.pill{font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--okb);color:var(--oki)}.pill.w{background:var(--wb);color:var(--wi)}
+.wrap{max-width:560px;margin:0 auto;padding:14px calc(14px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.nav,.sub{display:grid;gap:8px}.nav{grid-auto-flow:column;grid-auto-columns:1fr}.sub{grid-template-columns:1fr 1fr;margin-top:10px}
+button,label.mini{font:inherit;cursor:pointer}
+.nav button,.sub button,.mini,.ghost{border:1px solid var(--bd);background:var(--s2);color:var(--ink);border-radius:9px;padding:9px;font-size:.85rem;font-weight:700;text-align:center}
+.nav button.on,.sub button.on{background:var(--pri);color:var(--pi);border-color:var(--pri)}
+.mini{padding:7px 10px;font-size:.8rem}.mini.bad{background:var(--wb);color:var(--wi);border-color:transparent}.ghost{color:var(--pri);border-color:var(--pri);background:transparent}
+.btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:var(--pri);color:var(--pi);font-size:1rem;font-weight:700}.btn:disabled{opacity:.6}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools select,.tools input{flex:1 1 150px;width:auto}
+label{display:block;font-size:.84rem;font-weight:600;color:var(--mut);margin-bottom:4px}.f{margin-bottom:12px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;font:inherit;font-size:16px;color:var(--ink);background:var(--s2)}
+textarea{min-height:76px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:1px}
+.mut{font-size:.8rem;color:var(--mut)}.pp,.pb,.item{border:1px dashed var(--bd);background:var(--s2);border-radius:10px;padding:10px;margin-bottom:10px}
+.item{border-style:solid}.item.w{border-color:var(--wi)}.hd{display:flex;justify-content:space-between;gap:8px}.tx{font-size:.88rem;margin-top:6px;white-space:pre-wrap}.sep{border-top:1px solid var(--bd);padding-top:6px}
+.r2{display:grid;grid-template-columns:1.3fr .7fr;gap:8px;margin:8px 0}.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ths{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.th,.pf img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);display:block}.pf{position:relative}
+.x{position:absolute;top:2px;right:2px;width:22px;height:22px;border:0;border-radius:99px;background:rgba(0,0,0,.75);color:#fff;font-weight:700;line-height:1}
+.edit:not(:empty){padding:9px 11px;margin-bottom:12px;border-radius:9px;border:1px solid var(--pri);font-size:.85rem;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chip{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--okb);color:var(--oki)}
+.banner{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;padding:11px 13px;border-radius:10px;font-size:.88rem;font-weight:600;max-width:536px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.banner.ok{display:block;background:#14532d;color:#bbf7d0}.banner.warn{display:block;background:#7f1d1d;color:#fecaca}
+#zoomb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;align-items:center;justify-content:center}#zoomb.show{display:flex}#zoomb img{max-width:96%;max-height:92%}
+.view{display:none}.view.on{display:block}
+.view[data-pane=form] .pane-list,.view[data-pane=list] .pane-form{display:none}
+#previa{display:none}#previa.on{display:block}
+.pv-item{cursor:pointer}.pv-item:active{border-color:var(--pri)}
+.pv-det img{width:100%;max-width:320px;border-radius:8px;border:1px solid var(--bd);display:block;margin:6px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+@media(min-width:860px){.wrap{max-width:1100px}.view.on{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start}.view .head{grid-column:1/-1;margin-bottom:0}.view .pane{display:block!important}.sub{display:none}}
+</style>
+</head>
+<body data-theme="dark">
+<header class="top"><div class="row"><h1>Hub de Campo — PGRS</h1><span class="pill" id="pill">Carregando...</span></div><button class="ghost" data-act="tema">Tema</button></header>
+<main class="wrap">
+<section class="card">
+<div class="nav"><button data-mod="previa">Prévia (<span id="n-previa">0</span>)</button><button data-mod="coal" class="on">COAL</button><button data-mod="notas">Notas da Semana</button><button data-mod="notif" id="nav-notif">Notificações</button></div>
+<div class="tools">
+<select id="periodo"><option value="tudo">Todo o período</option><option value="semana">Esta semana</option><option value="passada">Semana passada</option><option value="mes">Este mês</option></select>
+<input type="search" id="busca" placeholder="Filtrar registros...">
+<button class="mini" data-act="copiar">Copiar compilado</button><button class="mini" data-act="txt">Baixar .txt</button><button class="mini" data-act="bk">Backup (.json)</button><button class="mini" data-act="xlsx">Planilha COAL (.xlsx)</button>
+<label class="mini">Restaurar backup<input type="file" id="rest" hidden></label>
+<button class="mini" data-act="tnotif" id="tnotif">Ocultar Notificações</button>
+</div>
+<div class="mut" style="margin-top:8px">O filtro de período vale para as listas, para o compilado e para a planilha COAL. Ao baixar, escolha "Salvar em Arquivos" para guardar com o nome certo.</div>
+</section>
+<section class="card" id="seguranca"><h2 style="margin-top:0">Segurança dos dados</h2>
+<div class="mut">Antes de qualquer atualização, o Hub guarda uma cópia completa (snapshot) dos seus registros e fotos. Nada da versão antiga é apagado automaticamente.</div>
+<div id="recuperar"></div><div id="resultado-restauracao"></div>
+<h3>Copias de segurança (snapshots)</h3><div id="snapshots" class="mut">Carregando...</div>
+<h3>Registro de atualizações</h3><div id="atualizacoes" class="mut">Nenhuma atualização registrada ainda.</div>
+<div id="limpeza-antigos"></div></section>
+<section class="card" id="previa"><h2 style="margin-top:0">Prévia — todos os registros</h2>
+<div class="mut">Aqui aparece tudo junto: COAL, Notas e Notificações, de todos os meses, sem filtro escondendo registro antigo. Toque num registro para abrir completo, com as fotos.</div>
+<div id="previa-fonte"></div>
+<div class="tools">
+<input type="search" id="previa-busca" placeholder="Buscar na prévia...">
+<select id="previa-modulo"><option value="todos">Todos os módulos</option><option value="coal">COAL</option><option value="notas">Notas</option><option value="notif">Notificações</option></select>
+<select id="previa-mes"><option value="todos">Todos os meses</option></select>
+</div>
+<div id="previa-contadores" class="chips"></div>
+<div id="previa-detalhe"></div>
+<div id="previa-lista"></div></section>
+<div id="views"></div>
+</main>
+<div class="banner" id="banner" role="status" aria-live="polite"></div>
+<div id="zoomb"><img id="zoom" alt=""></div>
+<script>
+(function(){"use strict";
+const MAXF=5,MAXB=20*1024*1024,DBN="HUB_PGRS_V1",ST="registros",PREF="hub_pgrs_prefs_v1",FB="hub_pgrs_fallback_v1",BK="hub_pgrs_backup_v1",DR="__draft__",PEND="Pendência p/ Shopping";
+const APP_VER="2026.12.30-previa1",VERK="hub_pgrs_versao_v1",LOGK="hub_pgrs_atualizacoes_v1",SNAPDB="HUB_PGRS_SNAPSHOTS_V1",SNAPST="snapshots",MAXSNAP=3;
+const MODS=["coal","notas","notif"],SN=["Sim","Não","Não se aplica"],KEEP=["shopping","data","topico"];
+const CARGOS=["Atendente","Líder","Gerente","Cozinheiro (a)","Supervisor (a)","Proprietário (a)","Lojista","Operador","Outro"];
+const T={coal:["Controle de Orientação ao Lojista","Salvar registro COAL","Nova visita","Respostas","COAL"],notas:["Notas da Semana","Salvar anotação","Anotar","Resumo","Notas da Semana"],notif:["Notificações ao Lojista","Salvar notificação","Nova notificação","Registros","Notificações"]};
+const F={
+coal:[["shopping","t","Shopping"],["data","d","Data da visita"],["loja","t","Loja / restaurante *","Nome da loja"],"@pessoas",
+["p1","s","1. A loja gera resíduo orgânico?",["Sim","Não","Parcial / Eventual"]],["p1Como","t","Como descarta o orgânico?","Bombona, corredor técnico..."],
+["p2","s","2. Coletores separados?",["Sim, completos","Parcialmente","Não"]],["p3","s","3. Tem coletor para orgânico?",SN],
+["p4","s","4. Cor do saco usada",["Transparente (padrão)","Cinza (só sanitário)","Outra"]],["p5","t","5. Quem leva ao corredor técnico e horário?","Responsável e horário"],
+["p6","s","6. Papelão desmontado e levado à baia?",["Sim","Parcialmente","Não","Não se aplica"]],["p7","a","7. Óleo de fritura: empresa contratada, MTR, comprovante, descarte em pia?","Detalhes do óleo de fritura..."],
+["p8","t","8. Lâmpadas, pilhas, baterias, eletrônicos","Onde descarta?"],["p9","s","9. Perfurocortantes / saúde: há contrato?",SN],["p10","s","10. Obra ou reforma: caçamba, MTR/CDF?",SN],
+["p11","t","11. O que dificulta participar?","Coletor, saco, espaço, tempo..."],["status","s","Status de separação",["Conforme","Em adequação","Não conforme"]],
+["obs","a","Observado na loja"],["orient","a","Orientações passadas"],["comb","a","Combinado / pendências"]],
+notas:[["data","d","Data"],["topico","S","Tópico / Área",["Observação Geral","Situação na Central","Caçambas, Bombonas e Contêineres","Equipe e Operação",PEND]],["texto","a","O que aconteceu agora? *","Digite sua anotação aqui..."]],
+notif:[["loja","t","Loja / Lojista","Nome da loja"],["data","d","Data"],["status","s","Status (opcional)",["Enviada","Ciente","Resolvida"]],["desc","a","Descrição da ocorrência / notificação","Motivo, local, irregularidade observada..."]]};
+const S={db:null,regs:[],draft:{},mod:"coal",edit:{},del:null,tema:"dark",notif:true,pessoas:[],fotos:{coal:[],notas:[],notif:[]},processandoFotos:{}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const hoje=()=>iso(new Date()),agora=()=>new Date().toISOString();
+const norm=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const dm=d=>d&&d.length>=10?d.slice(8,10)+"/"+d.slice(5,7):"-";
+const pn=()=>({nome:"",cargo:"Atendente",vezes:1}),ord=(a,b)=>String(b.criadoEm||"").localeCompare(String(a.criadoEm||""));
+/*teste-inicio: fotos e backup (funções puras, sem DOM)*/
+function hashFoto(u){u=String(u||"");let h=2166136261;const passo=Math.max(1,Math.floor(u.length/8192));
+for(let i=0;i<u.length;i+=passo){h^=u.charCodeAt(i);h=Math.imul(h,16777619);}
+return u.length+":"+(h>>>0).toString(36)+":"+u.slice(0,64)+":"+u.slice(-64);}
+function dedupeFotos(L){const vistos=new Set(),out=[];
+(Array.isArray(L)?L:[]).forEach(f=>{if(!f||typeof f.dataUrl!=="string"||!f.dataUrl)return;
+const h=hashFoto(f.dataUrl);if(vistos.has(h))return;vistos.add(h);out.push(f);});
+return out.slice(0,MAXF);}
+function checksumTexto(t){t=String(t||"");let h=2166136261;
+for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}
+return t.length+":"+(h>>>0).toString(36);}
+function analisarBackup(texto){
+const t=String(texto==null?"":texto).replace(/^\uFEFF/,"").trim();
+if(!t)throw new Error("o arquivo está vazio");
+let d;try{d=JSON.parse(t);}catch(_){throw new Error("o arquivo está incompleto ou truncado (não é um JSON inteiro)");}
+let L=null;
+if(Array.isArray(d))L=d;
+else if(d&&Array.isArray(d.registros))L=d.registros;
+else if(d&&Array.isArray(d.dados))L=d.dados;
+else if(d&&Array.isArray(d.records))L=d.records;
+if(!L)throw new Error("este arquivo não parece um backup do Hub de Campo");
+if(d&&!Array.isArray(d)&&d.checksum&&d.checksum!==checksumTexto(JSON.stringify(L)))
+throw new Error("o arquivo está incompleto ou foi alterado (a conferência do backup não bateu)");
+const porId=new Map();let invalidos=0,fotosDuplicadas=0;
+L.forEach(r=>{
+if(!r||typeof r!=="object"||!r.id||String(r.id).indexOf("__")===0||MODS.indexOf(r.modulo)<0){invalidos++;return;}
+const antes=Array.isArray(r.fotos)?r.fotos.length:0;
+const limpo=Object.assign({},r,{fotos:dedupeFotos(r.fotos)});
+fotosDuplicadas+=Math.max(0,antes-limpo.fotos.length);
+const ant=porId.get(r.id);
+if(!ant||String(r.atualizadoEm||r.criadoEm||"")>=String(ant.atualizadoEm||ant.criadoEm||""))porId.set(r.id,limpo);});
+const registros=[...porId.values()];
+if(!registros.length)throw new Error("nenhum registro válido foi encontrado neste arquivo");
+return{registros,invalidos,fotosDuplicadas};}
+function mesclarBackup(atuais,entrantes){
+const mp=new Map((atuais||[]).map(r=>[r.id,r])),mudancas=[];let novos=0,atualizados=0,iguais=0;
+(entrantes||[]).forEach(r=>{const a=mp.get(r.id);
+if(!a){mp.set(r.id,r);mudancas.push(r);novos++;}
+else if(String(r.atualizadoEm||r.criadoEm||"")>String(a.atualizadoEm||a.criadoEm||"")){mp.set(r.id,r);mudancas.push(r);atualizados++;}
+else iguais++;});
+return{regs:[...mp.values()].sort(ord),mudancas,novos,atualizados,iguais};}
+
+/* --- proteção de atualização: funções puras --- */
+function mesclarPreservandoFotos(atuais,entrantes){
+const r=mesclarBackup(atuais,entrantes);
+const fotosDe=new Map();
+[...(atuais||[]),...(entrantes||[])].forEach(x=>{const f=dedupeFotos(x.fotos);
+if(f.length&&!(fotosDe.get(x.id)||[]).length)fotosDe.set(x.id,f);});
+r.regs=r.regs.map(x=>{const f=fotosDe.get(x.id);
+return Object.assign({},x,{fotos:(x.fotos&&x.fotos.length)?dedupeFotos(x.fotos):(f||[])});});
+const mud=new Set(r.mudancas.map(x=>x.id));
+r.mudancas=r.regs.filter(x=>mud.has(x.id));
+return r;}
+function unirFontes(listas){let regs=[];
+(listas||[]).forEach(L=>{regs=mesclarPreservandoFotos(regs,(L||[]).filter(x=>x&&x.id&&String(x.id).indexOf("__")!==0&&MODS.indexOf(x.modulo)>=0)).regs;});
+return regs;}
+function selecionarSnapshots(existentes,novo,max){
+const todos=[...(existentes||[])];
+if(novo&&novo.totalRegistros>0)todos.push(novo);
+todos.sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
+if(todos.length<=(max||MAXSNAP))return{manter:todos,remover:[]};
+const maior=Math.max(...todos.map(x=>x.totalRegistros||0));
+const manter=[],remover=[];
+todos.forEach(x=>{
+if(manter.length<(max||MAXSNAP))manter.push(x);
+else if((x.totalRegistros||0)===maior&&!manter.some(y=>(y.totalRegistros||0)===maior))manter.push(x);
+else remover.push(x);});
+return{manter,remover};}
+function planejarAtualizacao(o){
+const antes=(o.regsAtuais||[]).length,antigos=(o.regsAntigos||[]).length;
+const snaps=(o.snapshots||[]).filter(x=>x&&x.totalRegistros>0);
+const mudouVersao=o.versaoSalva!==o.versaoAtual;
+return{
+mudouVersao,
+criarSnapshot:mudouVersao&&(antes+antigos)>0,
+migrar:antigos>0,
+recuperar:antes===0&&antigos===0&&snaps.length>0,
+snapshotRecuperacao:antes===0&&antigos===0&&snaps.length?snaps.slice().sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)))[0]:null,
+antes};}
+function entradaLog(o){return{data:o.data,de:o.de||"anterior (sem registro)",para:o.para,
+antes:o.antes,depois:o.depois,snapshot:o.snapshotId||null,motivo:o.motivo||"atualização"};}
+function contarPorModulo(regs){const c={coal:0,notas:0,notif:0};(regs||[]).forEach(r=>{if(r&&c.hasOwnProperty(r.modulo))c[r.modulo]++;});return c;}
+function filtrarVisiveis(regs,m,f,q){return (regs||[]).filter(r=>r.modulo===m&&(!f||(r.data>=f[0]&&r.data<f[1]))&&(!q||texto(r).includes(q)));}
+function escolherModuloRestaurado(entrantes,modAtual,regs){const mud=contarPorModulo(entrantes),tot=contarPorModulo(regs);
+if(mud[modAtual]>0)return modAtual;
+for(const m of MODS)if(mud[m]>0)return m;
+if(tot[modAtual]>0)return modAtual;
+for(const m of MODS)if(tot[m]>0)return m;
+return modAtual||"coal";}
+/* --- prévia: funções puras (todos os módulos, todos os meses, sem filtro por padrão) --- */
+function dataRegistro(r){const d=String((r&&r.data)||"").slice(0,10);
+if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;
+const c=String((r&&r.criadoEm)||"").slice(0,10);
+return /^\d{4}-\d{2}-\d{2}$/.test(c)?c:"";}
+function mesRegistro(r){const d=dataRegistro(r);return d?d.slice(0,7):"sem-data";}
+function tituloRegistro(r){
+if(!r)return"Registro";
+if(r.modulo==="coal")return r.loja||"Visita sem loja";
+if(r.modulo==="notif")return r.loja||"Notificação sem loja";
+return (r.topico||"Nota")+(r.texto?": "+String(r.texto).slice(0,60):"");}
+function textoPrevia(r){return norm(Object.keys(r||{}).filter(k=>k!=="fotos")
+.map(k=>typeof r[k]==="object"?JSON.stringify(r[k]):r[k]).join(" "));}
+function ordenarPrevia(regs){return (regs||[]).slice().sort((a,b)=>
+dataRegistro(b).localeCompare(dataRegistro(a))||
+String(b.criadoEm||"").localeCompare(String(a.criadoEm||"")));}
+function filtrarPrevia(regs,f){
+f=f||{};const q=norm(String(f.busca||"").trim());
+return ordenarPrevia((regs||[]).filter(r=>r&&MODS.indexOf(r.modulo)>=0
+&&(!f.modulo||f.modulo==="todos"||r.modulo===f.modulo)
+&&(!f.mes||f.mes==="todos"||mesRegistro(r)===f.mes)
+&&(!q||textoPrevia(r).includes(q))));}
+function contarPorMes(regs){const c={};
+(regs||[]).forEach(r=>{if(r&&MODS.indexOf(r.modulo)>=0){const m=mesRegistro(r);c[m]=(c[m]||0)+1;}});
+return c;}
+/*teste-fim*/
+let tmB,tmR;
+function aviso(m,t){const b=$("banner");clearTimeout(tmB);b.textContent=m;b.className="banner "+(t==="warn"?"warn":"ok");tmB=setTimeout(()=>{b.className="banner"},t==="warn"?9000:5000);}
+/* ===== armazenamento ===== */
+const idb=(mode,fn)=>new Promise(res=>{if(!S.db)return res(null);try{const tx=S.db.transaction(ST,mode);const rq=fn(tx.objectStore(ST));tx.oncomplete=()=>res(rq&&rq.result!==undefined?rq.result:true);tx.onerror=tx.onabort=()=>res(null);}catch(_){res(null);}});
+const abrir=()=>new Promise(res=>{try{if(!window.indexedDB)return res(null);const q=indexedDB.open(DBN,1);q.onupgradeneeded=e=>{try{if(!e.target.result.objectStoreNames.contains(ST))e.target.result.createObjectStore(ST,{keyPath:"id"});}catch(_){}};q.onsuccess=e=>res(e.target.result);q.onerror=q.onblocked=()=>res(null);}catch(_){res(null);}});
+function espelho(){try{localStorage.setItem(FB,JSON.stringify(S.regs.map(r=>Object.assign({},r,{fotos:[]}))));}catch(_){}}
+/* ===== segurança: snapshots, registro de atualizações, recuperação ===== */
+let SNAPSHOTS=[],LOGATU=[],LEGADO={chaves:[],total:0};
+function lerLog(){try{const l=JSON.parse(localStorage.getItem(LOGK)||"[]");return Array.isArray(l)?l:[];}catch(_){return[];}}
+function gravarLog(e){LOGATU=[e,...lerLog()].slice(0,50);try{localStorage.setItem(LOGK,JSON.stringify(LOGATU));}catch(_){}}
+const abrirSnap=()=>new Promise(res=>{try{if(!window.indexedDB)return res(null);const q=indexedDB.open(SNAPDB,1);
+q.onupgradeneeded=e=>{try{if(!e.target.result.objectStoreNames.contains(SNAPST))e.target.result.createObjectStore(SNAPST,{keyPath:"id"});}catch(_){}};
+q.onsuccess=e=>res(e.target.result);q.onerror=q.onblocked=()=>res(null);}catch(_){res(null);}});
+async function snapTx(mode,fn){const db=await abrirSnap();if(!db)return null;
+return new Promise(res=>{try{const tx=db.transaction(SNAPST,mode);const rq=fn(tx.objectStore(SNAPST));
+tx.oncomplete=()=>{db.close();res(rq&&rq.result!==undefined?rq.result:true);};
+tx.onerror=tx.onabort=()=>{db.close();res(null);};}catch(_){try{db.close();}catch(__){}res(null);}});}
+async function listarSnapshots(){const l=await snapTx("readonly",s=>s.getAll());
+SNAPSHOTS=(Array.isArray(l)?l:[]).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));return SNAPSHOTS;}
+async function criarSnapshot(regs,de,para,motivo){
+const limpos=unirFontes([regs]);
+if(!limpos.length)return null;
+const snap={id:"snap-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),criadoEm:agora(),
+versaoOrigem:de||"anterior (sem registro)",versaoDestino:para||APP_VER,motivo:motivo||"atualização",
+totalRegistros:limpos.length,totalFotos:limpos.reduce((a,r)=>a+dedupeFotos(r.fotos).length,0),
+checksum:checksumTexto(JSON.stringify(limpos)),registros:limpos};
+const existentes=await listarSnapshots();
+const sel=selecionarSnapshots(existentes,snap,MAXSNAP);
+const ok=await snapTx("readwrite",s=>{sel.manter.forEach(x=>s.put(x));sel.remover.forEach(x=>s.delete(x.id));return null;});
+if(ok===null)return null;
+SNAPSHOTS=sel.manter;return snap;}
+function fmtData(isoS){try{return new Date(isoS).toLocaleString("pt-BR");}catch(_){return isoS||"-";}}
+function segurancaUI(){
+const rec=$("recuperar");if(!rec)return;
+const plano=planejarAtualizacao({versaoSalva:APP_VER,versaoAtual:APP_VER,regsAtuais:S.regs,regsAntigos:[],snapshots:SNAPSHOTS});
+rec.innerHTML=plano.recuperar?'<div class="item w"><b>Seus registros não apareceram nesta versão, mas existe uma cópia de segurança com '+plano.snapshotRecuperacao.totalRegistros+' registro(s).</b><div class="acts"><button class="mini" data-act="recuperar-snap" data-id="'+plano.snapshotRecuperacao.id+'">Recuperar dados da versão anterior</button></div></div>':"";
+$("snapshots").innerHTML=SNAPSHOTS.length?SNAPSHOTS.map(x=>'<div class="item"><b>'+fmtData(x.criadoEm)+'</b> · '+x.totalRegistros+' registro(s), '+x.totalFotos+' foto(s)<div class="mut">Versão '+esc(x.versaoOrigem)+' → '+esc(x.versaoDestino)+' · '+esc(x.motivo)+'</div><div class="acts"><button class="mini" data-act="baixar-snap" data-id="'+x.id+'">Baixar cópia</button><button class="mini" data-act="previa-snap" data-id="'+x.id+'">Pré-visualizar registros</button><button class="mini" data-act="restaurar-snap" data-id="'+x.id+'">Restaurar (mescla, sem apagar)</button></div></div>').join(""):"Nenhuma cópia de segurança ainda. Ela é criada automaticamente antes de atualizar.";
+LOGATU=lerLog();
+$("atualizacoes").innerHTML=LOGATU.length?LOGATU.map(e=>'<div class="item"><b>'+fmtData(e.data)+'</b><div class="mut">Versão '+esc(e.de)+' → '+esc(e.para)+' · registros: '+e.antes+' → '+e.depois+(e.snapshot?" · cópia de segurança criada":"")+' · '+esc(e.motivo)+'</div></div>').join(""):"Nenhuma atualização registrada ainda.";
+$("limpeza-antigos").innerHTML=LEGADO.chaves.length?'<div class="mut" style="margin-top:8px">Dados antigos já migrados continuam guardados ('+LEGADO.total+' registro(s) em '+LEGADO.chaves.length+' chave(s) antiga(s)). Eles nunca são apagados automaticamente.</div><button class="mini bad" data-act="limpar-antigos">Apagar dados antigos já migrados...</button>':"";}
+async function recarregarDoBanco(){
+const all=await idb("readonly",s=>s.getAll());
+if(Array.isArray(all)&&all.length){
+const doBanco=all.filter(r=>r&&r.id&&String(r.id).indexOf("__")!==0).map(r=>Object.assign({},r,{fotos:dedupeFotos(r.fotos)}));
+S.regs=unirFontes([S.regs,doBanco]);}}
+function resumoModulos(){const c=contarPorModulo(S.regs);
+return "Agora existem "+S.regs.length+" registro(s): COAL "+c.coal+", Notas "+c.notas+", Notificações "+c.notif+".";}
+async function mostrarRestaurados(resultado,entrantes){
+await recarregarDoBanco();
+S.del=null;
+$("periodo").value="tudo";$("busca").value="";
+if(contarPorModulo(S.regs).notif>0&&!S.notif){S.notif=true;prefs();}
+const c=contarPorModulo(S.regs);
+const alvo=escolherModuloRestaurado(resultado.mudancas.length?resultado.mudancas:entrantes,S.mod,S.regs);
+$("resultado-restauracao").innerHTML='<div class="item"><b>Restauração concluída.</b><div class="mut">'+resumoModulos()+' Filtros limpos (Todo o período, sem busca) para nenhum registro antigo ficar escondido.</div><div class="acts">'
++MODS.map(m=>'<button class="mini" data-act="ver-mod" data-id="'+m+'">Ver '+T[m][4]+' ('+c[m]+')</button>').join("")+'</div></div>';
+espelho();render();pill();segurancaUI();
+PREV.fonte="atual";PREV.regs=null;PREV.aberto=null;
+trocar("previa");
+const pv=$("previa");if(pv)pv.scrollIntoView({behavior:"smooth",block:"start"});}
+async function restaurarSnapshot(id){
+const snap=SNAPSHOTS.find(x=>x.id===id);if(!snap)return aviso("Cópia de segurança não encontrada.","warn");
+const resultado=mesclarPreservandoFotos(S.regs,snap.registros||[]);
+if(resultado.mudancas.length)await idb("readwrite",s=>{resultado.mudancas.forEach(r=>s.put(r));return null;});
+S.regs=resultado.regs;
+await mostrarRestaurados(resultado,snap.registros||[]);
+aviso("Dados recuperados da cópia de segurança: "+resultado.novos+" novo(s), "+resultado.atualizados+" atualizado(s), "+resultado.iguais+" já estava(m) igual(is). Nada foi apagado. "+resumoModulos(),"ok");}
+function fontesAntigas(){
+const regs=[];const chaves=[];
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+if(!k||[PREF,FB,BK,VERK,LOGK].includes(k))continue;
+if(!/hub|coal|pgrs/i.test(k))continue;
+try{const d=JSON.parse(localStorage.getItem(k)||"null");
+const L=Array.isArray(d)?d:(d&&Array.isArray(d.registros)?d.registros:null);
+if(L&&L.some(r=>r&&r.id&&MODS.indexOf(r.modulo)>=0)){chaves.push(k);regs.push(...L);}}catch(_){}}}catch(_){}
+return{regs,chaves};}
+async function bancosAntigos(){
+const regs=[];
+try{if(!indexedDB.databases)return regs;
+const lista=await indexedDB.databases();
+for(const info of lista){const nome=info&&info.name;
+if(!nome||nome===DBN||nome===SNAPDB)continue;
+const db=await new Promise(res=>{try{const q=indexedDB.open(nome);
+q.onsuccess=e=>res(e.target.result);q.onerror=q.onblocked=()=>res(null);}catch(_){res(null);}});
+if(!db)continue;
+for(const loja of [...db.objectStoreNames]){
+const itens=await new Promise(res=>{try{const rq=db.transaction(loja,"readonly").objectStore(loja).getAll();
+rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>res([]);}catch(_){res([]);}});
+if(Array.isArray(itens))regs.push(...itens.filter(r=>r&&r.id&&MODS.indexOf(r.modulo)>=0));}
+db.close();}}catch(_){}
+return regs;}
+async function gravar(r){const ok=await idb("readwrite",s=>s.put(r));const i=S.regs.findIndex(x=>x.id===r.id);if(i<0)S.regs.unshift(r);else S.regs[i]=r;S.regs.sort(ord);espelho();return ok!==null;}
+async function pill(){let t,w=false;if(!S.db){t="Modo reserva: fotos NÃO são guardadas";w=true;}else{t="Salvo neste aparelho";try{const e=await navigator.storage.estimate();const p=e.quota?Math.round(e.usage/e.quota*100):0;t+=" · uso "+(e.usage/1048576).toFixed(1)+" MB ("+p+"% do limite)";if(p>=70){w=true;t+=" — perto do limite: faça backup";}}catch(_){}}
+let b=null;try{b=localStorage.getItem(BK);}catch(_){}const d=b?(Date.now()-Date.parse(b))/864e5:null;
+if(S.regs.length&&(d===null||d>=7)){w=true;t+=d===null?" · nenhum backup feito":" · último backup há "+Math.floor(d)+" dias";}
+const p=$("pill");p.textContent=t;p.classList.toggle("w",w);}
+/* ===== formulários ===== */
+function campo(m,[k,tp,lb,op]){const id=m+"-"+k;let c;if(tp==="s"||tp==="S")c='<select id="'+id+'">'+(tp==="s"?'<option value="">—</option>':'')+op.map(o=>'<option>'+o+'</option>').join("")+'</select>';
+else if(tp==="a")c='<textarea id="'+id+'" placeholder="'+(op||"")+'"></textarea>';else c='<input type="'+(tp==="d"?"date":"text")+'" id="'+id+'" placeholder="'+(op||"")+'">';
+return '<div class="f"><label for="'+id+'">'+lb+'</label>'+c+'</div>';}
+const fotosHTML=m=>'<div class="f"><label>Fotos (opcional — até 5, máx. 20 MB cada)</label><div class="pb"><input type="file" id="ph-'+m+'" accept="image/*" multiple><div class="mut" id="pi-'+m+'"></div><div class="ths" id="pg-'+m+'"></div></div></div>';
+function montar(){$("views").innerHTML=MODS.map(m=>'<div class="view" id="v-'+m+'" data-pane="form"><div class="card head"><h2>'+T[m][0]+'</h2><div class="sub"><button type="button" class="on" data-sub="form">'+T[m][2]+'</button><button type="button" data-sub="list">'+T[m][3]+' (<span id="n-'+m+'">0</span>)</button></div></div>'+
+'<div class="pane pane-form"><form class="card" id="f-'+m+'" novalidate><div class="edit" id="e-'+m+'"></div>'+F[m].map(x=>x==="@pessoas"?'<h3>Pessoas que ouviram a orientação *</h3><div id="pessoas"></div><button type="button" class="ghost" data-act="addp">+ Adicionar pessoa</button><div class="mut" id="npes" style="margin-bottom:12px"></div>':campo(m,x)).join("")+fotosHTML(m)+'<button class="btn" id="sv-'+m+'">'+T[m][1]+'</button></form></div>'+
+'<div class="pane pane-list"><div class="card" id="l-'+m+'"></div></div></div>').join("");}
+function lerForm(m){const o={};F[m].forEach(x=>{if(x!=="@pessoas")o[x[0]]=$(m+"-"+x[0]).value;});return o;}
+function preencher(m,o){F[m].forEach(x=>{if(x==="@pessoas")return;const e=$(m+"-"+x[0]),v=o[x[0]];if(!e||v==null)return;if(e.tagName==="SELECT"&&v&&![...e.options].some(p=>p.value===v)){const p=new Option(v,v);p.dataset.x=1;e.add(p);}e.value=v;});}
+function pessoasUI(){$("pessoas").innerHTML=S.pessoas.map((p,i)=>'<div class="pp" data-i="'+i+'"><label>Nome</label><input type="text" data-k="nome" value="'+esc(p.nome)+'" placeholder="Nome da pessoa"><div class="r2"><div><label>Cargo</label><select data-k="cargo">'+CARGOS.map(c=>'<option'+(c===p.cargo?" selected":"")+'>'+c+'</option>').join("")+'</select></div><div><label>Vezes</label><input type="number" data-k="vezes" min="1" value="'+(p.vezes>0?p.vezes:1)+'"></div></div><button type="button" class="mini bad" data-act="rp" data-id="'+i+'">Remover</button></div>').join("");$("npes").textContent="Participantes: "+S.pessoas.length;}
+function fotosUI(m){const L=S.fotos[m];$("pi-"+m).textContent=L.length+" de "+MAXF+" fotos anexadas"+(L.length>=MAXF-1?" — perto do limite":"")+".";$("ph-"+m).disabled=L.length>=MAXF;$("pg-"+m).innerHTML=L.map((f,i)=>'<span class="pf"><img src="'+f.dataUrl+'" alt="Foto"><button type="button" class="x" data-act="rf" data-id="'+m+":"+i+'">×</button></span>').join("");}
+function refUI(m){fotosUI(m);if(m==="coal")pessoasUI();const id=S.edit[m];$("e-"+m).innerHTML=id?'<span>Editando um registro salvo</span><button type="button" class="mini" data-act="cancel" data-id="'+m+'">Cancelar edição</button>':"";$("sv-"+m).textContent=id?"Salvar alterações":T[m][1];}
+function limpar(m){const ed=S.edit[m];S.edit[m]=null;F[m].forEach(x=>{if(x==="@pessoas"||KEEP.includes(x[0]))return;const e=$(m+"-"+x[0]);e.querySelectorAll("option[data-x]").forEach(o=>o.remove());e.value="";});if(ed&&$(m+"-data"))$(m+"-data").value=hoje();S.fotos[m]=[];if(m==="coal")S.pessoas=[pn()];refUI(m);}
+function painel(m,p){const v=$("v-"+m);v.dataset.pane=p;v.querySelectorAll(".head [data-sub]").forEach(b=>b.classList.toggle("on",b.dataset.sub===p));}
+function editar(r){const m=r.modulo;if(m==="notif"&&!S.notif){S.notif=true;prefs();}trocar(m);S.edit[m]=r.id;preencher(m,r);S.fotos[m]=dedupeFotos(r.fotos);if(m==="coal")S.pessoas=(r.pessoas&&r.pessoas.length?r.pessoas:[pn()]).map(p=>Object.assign({},p));refUI(m);painel(m,"form");window.scrollTo({top:0,behavior:"smooth"});}
+/* ===== rascunho (no banco, com fotos) ===== */
+function rasc(){clearTimeout(tmR);tmR=setTimeout(salvarRasc,500);}
+function salvarRasc(){MODS.forEach(m=>{if(S.edit[m])return;S.draft[m]={campos:lerForm(m),fotos:dedupeFotos(S.fotos[m])};if(m==="coal")S.draft[m].pessoas=S.pessoas;});return idb("readwrite",s=>s.put(Object.assign({},S.draft,{id:DR})));}
+function restaurarRasc(m){const d=S.draft[m];if(!d)return;preencher(m,d.campos||{});S.fotos[m]=dedupeFotos(d.fotos);if(m==="coal"&&d.pessoas&&d.pessoas.length)S.pessoas=d.pessoas;refUI(m);}
+/* ===== fotos ===== */
+function compactar(f){return new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{try{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72));}catch(_){res("");}};im.onerror=()=>res("");im.src=rd.result;};rd.onerror=()=>res("");rd.readAsDataURL(f);});}
+async function addFotos(m,files){
+if(S.processandoFotos[m])return;
+S.processandoFotos[m]=true;
+const L=S.fotos[m]=dedupeFotos(S.fotos[m]);
+const hashes=new Set(L.map(f=>hashFoto(f.dataUrl)));
+const arquivosVistos=new Set();
+let n=0,duplicadas=0,ignoradas=0;
+try{
+for(const f of [...files]){
+if(L.length>=MAXF){ignoradas++;continue;}
+if(!f.type||f.type.indexOf("image/")!==0||f.size>MAXB){ignoradas++;continue;}
+const chaveArquivo=[f.name||"",f.size||0,f.lastModified||0].join(":");
+if(arquivosVistos.has(chaveArquivo)){duplicadas++;continue;}
+arquivosVistos.add(chaveArquivo);
+const u=await compactar(f);
+if(!u){ignoradas++;continue;}
+const h=hashFoto(u);
+if(hashes.has(h)){duplicadas++;continue;}
+hashes.add(h);
+L.push({id:"f_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),dataUrl:u});
+n++;}
+let msg=n+" foto(s) anexada(s).";
+if(duplicadas)msg+=" "+duplicadas+" repetida(s) não entrou de novo.";
+if(ignoradas)msg+=" "+ignoradas+" ignorada(s) (limite de 5, não é imagem ou passa de 20 MB).";
+aviso(msg,ignoradas?"warn":"ok");
+}catch(_){aviso("Falha ao carregar foto; os demais campos seguem normais.","warn");}
+finally{S.processandoFotos[m]=false;$("ph-"+m).value="";fotosUI(m);rasc();}}
+/* ===== salvar ===== */
+async function salvar(m){const o=lerForm(m),btn=$("sv-"+m);
+if(m==="coal"){if(!o.loja.trim()){aviso("Informe a loja.","warn");$("coal-loja").focus();return;}if(!S.pessoas.some(p=>p.nome.trim())){aviso("Informe o nome de pelo menos uma pessoa que ouviu a orientação.","warn");return;}}
+if(m==="notas"&&!o.texto.trim()&&!S.fotos.notas.length){aviso("Escreva uma anotação ou anexe uma foto.","warn");return;}
+if(m==="notif"&&!o.loja.trim()&&!o.desc.trim()&&!S.fotos.notif.length){aviso("Preencha a loja, a descrição ou anexe uma foto.","warn");return;}
+btn.disabled=true;
+try{const ant=S.regs.find(x=>x.id===S.edit[m]);Object.keys(o).forEach(k=>{o[k]=String(o[k]).trim();});
+const r=Object.assign({},ant||{},o,{id:ant?ant.id:m+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),modulo:m,fotos:dedupeFotos(S.fotos[m]),criadoEm:ant?ant.criadoEm:agora(),atualizadoEm:agora()});
+if(m==="coal")r.pessoas=S.pessoas.filter(p=>p.nome.trim()).map(p=>({nome:p.nome.trim(),cargo:p.cargo,vezes:p.vezes>0?p.vezes:1}));
+if(!r.data)r.data=hoje();
+const ok=await gravar(r);limpar(m);rasc();render();pill();
+aviso(ok?(ant?"Alterações salvas neste aparelho.":"Registro salvo neste aparelho."):"ATENÇÃO: o navegador não permitiu gravar no banco. O texto ficou só em modo reserva, SEM as fotos. Gere um backup.",ok?"ok":"warn");
+}catch(_){aviso("Não foi possível salvar. Gere um backup e tente de novo.","warn");}finally{btn.disabled=false;}}
+/* ===== listas ===== */
+function faixa(p){if(p==="tudo")return null;const a=new Date();a.setHours(12,0,0,0);let b;if(p==="mes"){a.setDate(1);b=new Date(a);b.setMonth(b.getMonth()+1);}else{a.setDate(a.getDate()-((a.getDay()+6)%7)-(p==="passada"?7:0));b=new Date(a);b.setDate(b.getDate()+7);}return[iso(a),iso(b)];}
+const texto=r=>norm(Object.keys(r).filter(k=>k!=="fotos").map(k=>typeof r[k]==="object"?JSON.stringify(r[k]):r[k]).join(" "));
+function visiveis(m){return filtrarVisiveis(S.regs,m,faixa($("periodo").value),norm($("busca").value.trim()));}
+const th=r=>r.fotos&&r.fotos.length?'<div class="ths">'+r.fotos.map(f=>'<img class="th" src="'+f.dataUrl+'" alt="Foto">').join("")+"</div>":"";
+function bar(r,pend){if(S.del===r.id)return '<div class="acts"><span class="mut">Excluir este registro?</span><button class="mini bad" data-act="delok" data-id="'+r.id+'">Sim, excluir</button><button class="mini" data-act="delno" data-id="'+r.id+'">Cancelar</button></div>';
+return '<div class="acts"><button class="mini" data-act="edit" data-id="'+r.id+'">Editar</button><button class="mini bad" data-act="del" data-id="'+r.id+'">Excluir</button>'+(pend?'<button class="mini" data-act="res" data-id="'+r.id+'">'+(r.resolvida?"Reabrir":"Marcar resolvida")+'</button>':"")+"</div>";}
+function render(){MODS.forEach(x=>{$("n-"+x).textContent=S.regs.filter(r=>r.modulo===x).length;});const np=$("n-previa");if(np)np.textContent=S.regs.length;MODS.forEach(x=>renderLista(x));if(PREV.aberta)renderPrevia();}
+function renderLista(m){
+const L=visiveis(m),tot=S.regs.filter(r=>r.modulo===m).length;let h='<h3 style="margin-top:0">Mostrando '+L.length+" de "+tot+"</h3>";
+if(m==="coal")h+=L.map(r=>'<div class="item"><div class="hd"><b>'+esc(r.loja||"Sem loja")+"</b><span>"+esc(r.status||"-")+'</span></div><div class="mut">'+dm(r.data)+" · "+(r.pessoas||[]).map(p=>esc(p.nome)).filter(Boolean).join(", ")+"</div>"+(r.obs?'<div class="tx">'+esc(r.obs)+"</div>":"")+(r.orient?'<div class="tx"><b>Orientações:</b> '+esc(r.orient)+"</div>":"")+th(r)+bar(r)+"</div>").join("");
+else if(m==="notif")h+=L.map(r=>'<div class="item"><div class="hd"><b>'+esc(r.loja||"Loja não informada")+"</b><span>"+dm(r.data)+"</span></div>"+(r.status?'<span class="chip">'+esc(r.status)+"</span>":"")+(r.desc?'<div class="tx">'+esc(r.desc)+"</div>":"")+th(r)+bar(r)+"</div>").join("");
+else{const ab=S.regs.filter(r=>r.modulo==="notas"&&r.topico===PEND&&!r.resolvida);
+if(ab.length)h+='<div class="item w"><b>Pendências p/ Shopping abertas ('+ab.length+")</b>"+ab.map(r=>'<div class="tx sep">'+dm(r.data)+" — "+esc(r.texto)+'<div class="acts"><button class="mini" data-act="res" data-id="'+r.id+'">Marcar resolvida</button></div></div>').join("")+"</div>";
+const g={};L.forEach(r=>(g[r.data]=g[r.data]||[]).push(r));
+h+=Object.keys(g).sort().reverse().map(d=>'<div class="item"><b>'+dm(d)+"</b> · "+g[d].length+" nota(s)"+g[d].map(r=>'<div class="tx sep"><b>['+esc(r.topico||"Nota")+(r.resolvida?" ✓":"")+"]</b> "+esc(r.texto)+th(r)+bar(r,r.topico===PEND)+"</div>").join("")+"</div>").join("");}
+if(!L.length)h+='<p class="mut">Nenhum registro neste filtro.</p>';$("l-"+m).innerHTML=h;}
+function trocar(m){
+if(m==="previa"){PREV.aberta=true;
+document.querySelectorAll(".nav [data-mod]").forEach(b=>b.classList.toggle("on",b.dataset.mod==="previa"));
+MODS.forEach(x=>$("v-"+x).classList.remove("on"));
+$("previa").classList.add("on");renderPrevia();return;}
+PREV.aberta=false;$("previa").classList.remove("on");
+if(m==="notif"&&!S.notif)m="coal";S.mod=m;document.querySelectorAll(".nav [data-mod]").forEach(b=>b.classList.toggle("on",b.dataset.mod===m));MODS.forEach(x=>$("v-"+x).classList.toggle("on",x===m));render();}
+function prefs(){document.body.dataset.theme=S.tema;$("nav-notif").hidden=!S.notif;$("tnotif").textContent=S.notif?"Ocultar Notificações":"Mostrar Notificações";try{localStorage.setItem(PREF,JSON.stringify({tema:S.tema,mostrarNotif:S.notif}));}catch(_){}if(!S.notif&&S.mod==="notif")trocar("coal");}
+/* ===== exportação ===== */
+function compilar(m){const L=visiveis(m).slice().sort((a,b)=>String(a.data).localeCompare(String(b.data))||String(a.criadoEm).localeCompare(String(b.criadoEm)));const nf=r=>(r.fotos&&r.fotos.length)||0;
+const cab=T[m][4]+" — "+$("periodo").selectedOptions[0].text+"\n\n";
+if(m==="notas"){const g={};L.forEach(r=>(g[r.topico||"Geral"]=g[r.topico||"Geral"]||[]).push(r));return L.length?cab+Object.keys(g).map(t=>"["+t+"]\n"+g[t].map(r=>"- "+dm(r.data)+": "+r.texto+(nf(r)?" ("+nf(r)+" foto(s))":"")+(t===PEND?(r.resolvida?" [RESOLVIDA]":" [ABERTA]"):"")).join("\n")).join("\n\n"):"";}
+return L.length?cab+L.map((r,i)=>m==="coal"?("#"+(i+1)+" [COAL] "+(r.loja||"Sem loja")+" ("+r.data+") | Status: "+(r.status||"-")+" | Pessoas: "+(r.pessoas||[]).length+" | Fotos: "+nf(r)+"/5\n"+((r.pessoas||[]).length?"Quem ouviu: "+r.pessoas.map(p=>p.nome+(p.cargo?" ("+p.cargo+")":"")+(p.vezes?" — "+p.vezes+"ª vez":"")).join("; ")+"\n":"")+(r.p3?"Coletor para orgânico: "+r.p3+"\n":"")+(r.obs?"Observado: "+r.obs+"\n":"")+(r.orient?"Orientações: "+r.orient:"")).trim():("#"+(i+1)+" [NOTIFICAÇÃO] "+(r.loja||"Sem loja")+" ("+r.data+")"+(r.status?" | Status: "+r.status:"")+" | Fotos: "+nf(r)+"/5\n"+(r.desc||"")).trim()).join("\n\n----------------------------------------\n\n"):"";}
+async function baixar(nome,c,mime){const blob=c instanceof Blob?c:new Blob([c],{type:mime});
+try{const arq=new File([blob],nome,{type:mime});
+if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],title:nome});
+aviso("Arquivo \""+nome+"\" pronto. Se você escolheu \"Salvar em Arquivos\", ele ficou na pasta que você selecionou.","ok");return true;}}catch(e){
+if(e&&e.name==="AbortError"){aviso("Você fechou a tela de salvar: o arquivo \""+nome+"\" NÃO foi salvo.","warn");return false;}}
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(u),60000);
+aviso("Baixando \""+nome+"\". Confira na pasta de downloads/Arquivos do aparelho.","ok");return true;}
+function lerArquivoTexto(f){
+if(f&&typeof f.text==="function")return f.text();
+return new Promise((res,rej)=>{const rd=new FileReader();
+rd.onload=()=>res(String(rd.result||""));rd.onerror=()=>rej(new Error("não consegui ler o arquivo"));
+rd.readAsText(f);});}
+async function restaurar(f){
+try{
+const analise=analisarBackup(await lerArquivoTexto(f));
+const resultado=mesclarBackup(S.regs,analise.registros);
+let gravou=true;
+if(resultado.mudancas.length){
+const ok=await idb("readwrite",s=>{resultado.mudancas.forEach(r=>s.put(r));return null;});
+gravou=ok!==null;}
+S.regs=resultado.regs;
+await mostrarRestaurados(resultado,analise.registros);
+let msg="Backup restaurado e mesclado: "+resultado.novos+" novo(s), "+resultado.atualizados+" atualizado(s), "+resultado.iguais+" já estava(m) igual(is). Nada foi apagado.";
+if(analise.fotosDuplicadas)msg+=" "+analise.fotosDuplicadas+" foto(s) repetida(s) do backup não entrou de novo.";
+if(analise.invalidos)msg+=" "+analise.invalidos+" item(ns) inválido(s) foi(ram) ignorado(s).";
+if(!S.db)msg+=" ATENÇÃO: banco indisponível neste navegador; o texto ficou em modo reserva, SEM guardar as fotos.";
+else if(!gravou)msg+=" ATENÇÃO: não consegui gravar no banco do aparelho; gere um novo backup antes de fechar.";
+msg+=" "+resumoModulos();
+aviso(msg,(!S.db||!gravou||analise.invalidos)?"warn":"ok");
+}catch(e){
+aviso("Não restaurei nada: "+(e&&e.message?e.message:"arquivo de backup inválido")+". Seus registros atuais continuam como estavam.","warn");
+}finally{$("rest").value="";}}
+
+/* ===== planilha COAL (.xlsx no modelo ASAS, gerada offline) ===== */
+/*xlsx-inicio*/
+const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const SHOPPINGS=["Amazonas Shopping","Bangu Shopping","Boulevard Campos","Boulevard Shopping Bauru","Boulevard Shopping Belém","Boulevard Shopping Belo Horizonte","Campo Grande","Campo Limpo Shopping","Carioca Shopping","Cariri","Catuai Londrina","Catuai Maringá","Caxias Shopping","Del Rey","Eldorado","Estação BH","Estação Cuiabá","Estação Curitiba","Feira de Santana","Franca Shopping","Goiânia","Independência Shopping","Jardim Sul","Manauara Shopping","Metrô Santa Cruz","Metrópole Shopping","Montes Claros","Mooca","Norte Shopping","Parque D. Pedro Shopping","Parque Shopping Belém","Passeio das Águas Shopping","Passeio Shopping","Plaza Niterói","Plaza Sul Shopping","Praça Nova Araçatuba","Praça Nova Santa Maria","Recreio","Rio Anil","Santana Parque Shopping","São Bernardo","Shopping Curitiba","Shopping da Bahia","Shopping Grande Rio","Shopping Leblon","Shopping Parangaba","Shopping Piracicaba","Shopping Taboão","Tamboré","Tijuca","Uberlândia Center Shopping","Via Parque Shopping","Vila Velha","Villagio Caxias","Villa-Lobos","Vitória da Conquista"];
+const xesc=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function obsPlanilha(r){const p=[];
+if(r.obs)p.push(String(r.obs).trim());
+if(r.orient)p.push("Orientações: "+String(r.orient).trim());
+if(r.comb)p.push("Combinado/pendências: "+String(r.comb).trim());
+const q=[];
+if(r.p1)q.push("Gera resíduo orgânico: "+r.p1+(r.p1Como?" ("+r.p1Como+")":""));
+if(r.p2)q.push("Coletores separados: "+r.p2);
+if(r.p3)q.push("Coletor para orgânico: "+r.p3);
+if(r.p4)q.push("Cor do saco: "+r.p4);
+if(r.p5)q.push("Leva ao corredor técnico: "+r.p5);
+if(r.p6)q.push("Papelão desmontado p/ baia: "+r.p6);
+if(r.p7)q.push("Óleo de fritura: "+r.p7);
+if(r.p8)q.push("Lâmpadas/pilhas/eletrônicos: "+r.p8);
+if(r.p9)q.push("Perfurocortantes/saúde com contrato: "+r.p9);
+if(r.p10)q.push("Obra/reforma (caçamba, MTR/CDF): "+r.p10);
+if(r.p11)q.push("Dificuldade p/ participar: "+r.p11);
+if(q.length)p.push(q.join("; ")+".");
+return p.filter(Boolean).join("\n");}
+function linhasCoal(regs){const out=[];
+regs.forEach(r=>{const pes=(r.pessoas&&r.pessoas.length)?r.pessoas:[{nome:"",cargo:"",vezes:""}];
+const shop=String(r.shopping||"Vila Velha").trim();
+pes.forEach(p=>out.push({
+shopping:shop==="Vila Velha"?"Shopping Vila Velha":shop,
+loja:r.loja||"",nome:p.nome||"",cargo:p.cargo||"",vezes:p.vezes||"",
+data:r.data||"",status:r.status||"",
+coletor:r.p3==="Sim"?"SIM":(r.p3==="Não"?"NÃO":""),
+participantes:pes.length,obs:obsPlanilha(r)}));});
+return out;}
+function nomePlanilha(regs){const ms=[...new Set(regs.map(r=>String(r.data||"").slice(0,7)).filter(Boolean))].sort();
+let per="";if(ms.length===1){const[a,m]=ms[0].split("-");per=MESES[+m-1]+" "+a;}
+else if(ms.length>1)per=ms[0]+" a "+ms[ms.length-1];
+return "ASAS - Controle de Orientação ao Lojista - Shopping Vila Velha"+(per?" - "+per:"")+".xlsx";}
+const serialData=d=>{const[a,m,dia]=String(d).split("-").map(Number);if(!a||!m||!dia)return null;
+return Math.round((Date.UTC(a,m-1,dia)-Date.UTC(1899,11,30))/864e5);};
+function cel(ref,valor,estilo){if(valor===""||valor==null)return '<c r="'+ref+'" s="'+estilo+'"/>';
+if(typeof valor==="number")return '<c r="'+ref+'" s="'+estilo+'"><v>'+valor+"</v></c>";
+return '<c r="'+ref+'" s="'+estilo+'" t="inlineStr"><is><t xml:space="preserve">'+xesc(valor)+"</t></is></c>";}
+function folhaCoal(regs){const L=linhasCoal(regs),cols="BCDEFGHIJK";
+const larg=[1.29,39.29,23.57,30.71,26.43,13,33.43,26.43,28,40.43,126.14];
+const cab=["SHOPPING","LOJA","Nome","Cargo","Número de vezes que recebeu orientação","DATA DA VISITA","STATUS DE SEPARAÇÃO","COLETOR PARA ORGÂNICO?","QUANTIDADE DE FUNCIONÁRIOS PARTICIPANTES","OBSERVAÇÕES"];
+let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+x+='<sheetProperties><pageSetUpPr fitToPage="1"/></sheetProperties>';
+x+='<sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+x+='<sheetFormatPr defaultRowHeight="15"/><cols>'+larg.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("")+"</cols><sheetData>";
+x+='<row r="1" ht="22" customHeight="1">'+cel("B1","Controle de Orientação de Lojistas - Resíduos",1)+"</row>";
+x+='<row r="2" ht="22" customHeight="1">'+cols.split("").map(c=>cel(c+"2","",1)).join("")+"</row>";
+x+='<row r="3" ht="4.5" customHeight="1">'+cols.split("").map(c=>cel(c+"3","",6)).join("")+"</row>";
+x+='<row r="4" ht="69.75" customHeight="1">'+cab.map((t,i)=>cel(cols[i]+"4",t,2)).join("")+"</row>";
+L.forEach((r,i)=>{const n=5+i,sd=serialData(r.data);
+const alt=Math.min(180,Math.max(45,Math.ceil(String(r.obs).length/105)*15+15));
+const vals=[r.shopping,r.loja,r.nome,r.cargo,r.vezes===""?"":Number(r.vezes),sd==null?r.data:sd,r.status,r.coletor,Number(r.participantes),r.obs];
+x+='<row r="'+n+'" ht="'+alt+'" customHeight="1">'+vals.map((v,j)=>cel(cols[j]+n,v,j===5&&sd!=null?4:3)).join("")+"</row>";});
+x+="</sheetData>";
+x+='<mergeCells count="2"><mergeCell ref="B1:K2"/><mergeCell ref="B3:K3"/></mergeCells>';
+const ult=Math.max(5,4+L.length);
+x+='<dataValidations count="4">'
++'<dataValidation type="list" allowBlank="1" sqref="E5:E'+ult+'"><formula1>"Atendente, Líder, Gerente, Cozinheiro (a), Supervisor (a), Proprietário (a)"</formula1></dataValidation>'
++'<dataValidation type="list" allowBlank="1" sqref="F5:F'+ult+'"><formula1>"1, 2, 3, 4, 5"</formula1></dataValidation>'
++'<dataValidation type="list" allowBlank="1" sqref="H5:H'+ult+'"><formula1>"Conforme,Em adequação,Não conforme"</formula1></dataValidation>'
++'<dataValidation type="list" allowBlank="1" sqref="I5:I'+ult+'"><formula1>"SIM,NÃO"</formula1></dataValidation></dataValidations>';
+x+='<pageSetup orientation="landscape" paperSize="8" scale="28" fitToWidth="1" fitToHeight="1"/>';
+x+='<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>';
+return x+"</worksheet>";}
+function folhaListas(){const st=["Ótimo","Bom ","Regular ","Ruim","Crítico"];let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+for(let i=0;i<SHOPPINGS.length;i++){x+='<row r="'+(i+1)+'">'+cel("C"+(i+1),SHOPPINGS[i],0)+(st[i]?cel("D"+(i+1),st[i],0):"")+"</row>";}
+return x+"</sheetData></worksheet>";}
+const ESTILOS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
++'<numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts>'
++'<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font>'
++'<font><b/><sz val="18"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
++'<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
++'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
++'<fill><patternFill patternType="solid"><fgColor rgb="FF00616F"/><bgColor rgb="FF00616F"/></patternFill></fill></fills>'
++'<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border>'
++'<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border>'
++'<border><left style="medium"/><right style="medium"/><top style="medium"/><bottom style="medium"/><diagonal/></border>'
++'<border><left/><right/><top/><bottom style="medium"/><diagonal/></border></borders>'
++'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
++'<cellXfs count="7">'
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
++'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
++'<xf numFmtId="0" fontId="2" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
++'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>'
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="3" xfId="0" applyBorder="1"/>'
++'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStored(arquivos){const enc=new TextEncoder(),partes=[],central=[];let off=0;
+const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+arquivos.forEach(([nome,conteudo])=>{const nb=enc.encode(nome),db=typeof conteudo==="string"?enc.encode(conteudo):conteudo,crc=crc32(db);
+const local=[].concat(u32(0x04034b50),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),u32(db.length),u32(db.length),u16(nb.length),u16(0));
+partes.push(new Uint8Array(local),nb,db);
+central.push(new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),u32(db.length),u32(db.length),u16(nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off))),nb);
+off+=local.length+nb.length+db.length;});
+const tamCentral=central.reduce((a,p)=>a+p.length,0);
+const fim=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(arquivos.length),u16(arquivos.length),u32(tamCentral),u32(off),u16(0)));
+const tudo=[...partes,...central,fim],total=tudo.reduce((a,p)=>a+p.length,0),out=new Uint8Array(total);let p=0;
+tudo.forEach(parte=>{out.set(parte,p);p+=parte.length;});return out;}
+function montarPlanilhaCoal(regs){
+const tipos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
++'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
++'<Default Extension="xml" ContentType="application/xml"/>'
++'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
++'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
++'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
++'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
++'<sheets><sheet name="Controle - Orientações" sheetId="1" r:id="rId1"/><sheet name="Planilha1" sheetId="2" r:id="rId2"/></sheets></workbook>';
+const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
++'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>'
++'<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+return new Blob([zipStored([["[Content_Types].xml",tipos],["_rels/.rels",rels],["xl/workbook.xml",wb],["xl/_rels/workbook.xml.rels",wbRels],["xl/styles.xml",ESTILOS],["xl/worksheets/sheet1.xml",folhaCoal(regs)],["xl/worksheets/sheet2.xml",folhaListas()]])],
+{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});}
+/*xlsx-fim*/
+
+/* ===== prévia: todos os registros, todos os módulos e meses ===== */
+const PREV={aberta:false,fonte:"atual",regs:null,snapId:null,snapData:null,aberto:null};
+const ROTULO={shopping:"Shopping",data:"Data",loja:"Loja",status:"Status",obs:"Observado",orient:"Orientações",comb:"Combinado / pendências",topico:"Tópico",texto:"Texto",desc:"Descrição",resolvida:"Resolvida"};
+function regsPrevia(){return PREV.fonte==="snapshot"?(PREV.regs||[]):S.regs;}
+function fmtDia(d){return d&&d.length>=10?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"-";}
+function nomeMes(m){if(m==="sem-data")return"Sem data";const[a,mm]=m.split("-");return (MESES[+mm-1]||mm)+"/"+a;}
+function resumoPrevia(r){
+const p=[];
+if(r.modulo==="coal"){const nomes=(r.pessoas||[]).map(x=>x.nome).filter(Boolean);
+if(nomes.length)p.push(nomes.join(", "));if(r.status)p.push(r.status);if(r.obs)p.push(String(r.obs).slice(0,120));}
+else if(r.modulo==="notas"){if(r.texto)p.push(String(r.texto).slice(0,160));}
+else{if(r.status)p.push(r.status);if(r.desc)p.push(String(r.desc).slice(0,160));}
+return p.join(" · ");}
+function detalhePrevia(r){
+const campos=Object.keys(r).filter(k=>["id","modulo","fotos","pessoas","criadoEm","atualizadoEm"].indexOf(k)<0&&r[k]!==""&&r[k]!=null&&r[k]!==false);
+let h='<div class="item pv-det"><div class="hd"><b>'+esc(tituloRegistro(r))+'</b><span class="chip">'+esc(T[r.modulo][4])+'</span></div>'
++'<div class="mut">'+fmtDia(dataRegistro(r))+(PREV.fonte==="snapshot"?' · <b>prévia da cópia — ainda não restaurado</b>':"")+'</div>';
+if(r.pessoas&&r.pessoas.length)h+='<div class="tx"><b>Quem ouviu:</b> '+r.pessoas.map(p=>esc(p.nome)+(p.cargo?" ("+esc(p.cargo)+")":"")+(p.vezes?" — "+p.vezes+"ª vez":"")).join("; ")+"</div>";
+campos.forEach(k=>{const v=r[k]==="true"||r[k]===true?"Sim":r[k];
+h+='<div class="tx"><b>'+esc(ROTULO[k]||k)+':</b> '+esc(typeof v==="object"?JSON.stringify(v):v)+"</div>";});
+const fotos=dedupeFotos(r.fotos);
+if(fotos.length)h+='<div class="mut" style="margin-top:8px">'+fotos.length+' foto(s) — toque para ampliar</div>'+fotos.map(f=>'<img class="th" src="'+f.dataUrl+'" alt="Foto do registro">').join("");
+h+='<div class="acts">';
+if(PREV.fonte==="snapshot")h+='<button class="mini" data-act="previa-restaurar-snap" data-id="'+esc(PREV.snapId||"")+'">Restaurar esta cópia (mescla, sem apagar)</button>';
+else h+='<button class="mini" data-act="previa-editar" data-id="'+esc(r.id)+'">Editar no módulo '+esc(T[r.modulo][4])+'</button>';
+h+='<button class="mini" data-act="previa-fechar">Fechar</button></div></div>';
+return h;}
+function renderPrevia(){
+const todos=regsPrevia();
+const selMes=$("previa-mes"),mesAtual=selMes.value||"todos";
+const meses=Object.keys(contarPorMes(todos)).sort().reverse();
+selMes.innerHTML='<option value="todos">Todos os meses</option>'+meses.map(m=>'<option value="'+m+'">'+esc(nomeMes(m))+"</option>").join("");
+selMes.value=meses.indexOf(mesAtual)>=0?mesAtual:"todos";
+const f={modulo:$("previa-modulo").value,mes:selMes.value,busca:$("previa-busca").value};
+const L=filtrarPrevia(todos,f);
+const cm=contarPorModulo(todos),cmes=contarPorMes(todos);
+$("previa-fonte").innerHTML=PREV.fonte==="snapshot"
+?'<div class="item w"><b>Prévia da cópia de segurança de '+esc(fmtData(PREV.snapData))+' — ainda não restaurado.</b><div class="mut">Você está só olhando: nada foi alterado nos registros atuais.</div><div class="acts"><button class="mini" data-act="previa-restaurar-snap" data-id="'+esc(PREV.snapId||"")+'">Restaurar esta cópia (mescla, sem apagar)</button><button class="mini" data-act="previa-atual">Voltar aos registros atuais</button></div></div>'
+:'<div class="mut" style="margin-top:8px">Mostrando os registros atuais salvos neste aparelho.</div>';
+$("previa-contadores").innerHTML='<span class="chip">Total: '+todos.length+"</span>"
++MODS.map(m=>'<span class="chip">'+T[m][4]+": "+cm[m]+"</span>").join("")
++meses.map(m=>'<span class="chip">'+esc(nomeMes(m))+": "+cmes[m]+"</span>").join("");
+const aberto=PREV.aberto?todos.find(r=>r.id===PREV.aberto):null;
+$("previa-detalhe").innerHTML=aberto?detalhePrevia(aberto):"";
+let h='<h3 style="margin-top:4px">Mostrando '+L.length+" de "+todos.length+" registro(s)</h3>";
+h+=L.map(r=>{const fotos=dedupeFotos(r.fotos);
+return '<div class="item pv-item" data-act="previa-abrir" data-id="'+esc(r.id)+'"><div class="hd"><b>'+esc(tituloRegistro(r))+'</b><span class="chip">'+esc(T[r.modulo][4])+'</span></div>'
++'<div class="mut">'+fmtDia(dataRegistro(r))+(fotos.length?" · "+fotos.length+" foto(s)":"")+"</div>"
++(resumoPrevia(r)?'<div class="tx">'+esc(resumoPrevia(r))+"</div>":"")
++(fotos.length?'<div class="ths"><img class="th" src="'+fotos[0].dataUrl+'" alt="Foto do registro"></div>':"")
++"</div>";}).join("");
+if(!L.length)h+='<p class="mut">Nenhum registro com essa busca/filtro. Limpe a busca ou escolha "Todos os meses" para ver tudo.</p>';
+$("previa-lista").innerHTML=h;}
+function abrirPreviaSnapshot(id){
+const snap=SNAPSHOTS.find(x=>x.id===id);
+if(!snap)return aviso("Cópia de segurança não encontrada.","warn");
+PREV.fonte="snapshot";PREV.snapId=snap.id;PREV.snapData=snap.criadoEm;
+PREV.regs=unirFontes([snap.registros||[]]);PREV.aberto=null;
+$("previa-busca").value="";$("previa-modulo").value="todos";$("previa-mes").value="todos";
+trocar("previa");
+const pv=$("previa");if(pv)pv.scrollIntoView({behavior:"smooth",block:"start"});
+aviso("Prévia da cópia de "+fmtData(snap.criadoEm)+": "+PREV.regs.length+" registro(s). Nada foi restaurado ainda — é só olhar.","ok");}
+
+/* ===== ações ===== */
+async function acao(a,id){
+if(a==="tema"){S.tema=S.tema==="dark"?"light":"dark";return prefs();}
+if(a==="baixar-snap"){const snap=SNAPSHOTS.find(x=>x.id===id);if(!snap)return;
+const registros=unirFontes([snap.registros]);
+const nome="snapshot-seguranca-"+String(snap.criadoEm).slice(0,10)+".json";
+await baixar(nome,JSON.stringify({app:"Hub de Campo — PGRS (COAL, Notas e Notificações)",versaoBackup:2,geradoEm:agora(),totalRegistros:registros.length,totalFotos:registros.reduce((x,r)=>x+dedupeFotos(r.fotos).length,0),checksum:checksumTexto(JSON.stringify(registros)),registros}),"application/json");return;}
+if(a==="restaurar-snap"||a==="recuperar-snap")return restaurarSnapshot(id);
+if(a==="previa-snap")return abrirPreviaSnapshot(id);
+if(a==="previa-atual"){PREV.fonte="atual";PREV.regs=null;PREV.snapId=null;PREV.aberto=null;return renderPrevia();}
+if(a==="previa-restaurar-snap"){PREV.fonte="atual";PREV.regs=null;PREV.aberto=null;return restaurarSnapshot(id);}
+if(a==="previa-abrir"){PREV.aberto=(PREV.aberto===id?null:id);renderPrevia();
+const d=$("previa-detalhe");if(d&&PREV.aberto)d.scrollIntoView({behavior:"smooth",block:"start"});return;}
+if(a==="previa-fechar"){PREV.aberto=null;return renderPrevia();}
+if(a==="previa-editar"){const r=S.regs.find(x=>x.id===id);if(r)return editar(r);return;}
+if(a==="ver-mod"){if(id==="notif"&&!S.notif){S.notif=true;prefs();}trocar(id);painel(id,"list");const v=$("v-"+id);if(v)v.scrollIntoView({behavior:"smooth",block:"start"});return;}
+if(a==="limpar-antigos"){
+if(!confirm("Apagar os dados antigos já migrados? São "+LEGADO.total+" registro(s) em "+LEGADO.chaves.length+" chave(s) antiga(s). Os registros atuais e as cópias de segurança NÃO serão apagados."))return;
+LEGADO.chaves.forEach(k=>{try{localStorage.removeItem(k);}catch(_){}});
+LEGADO={chaves:[],total:0};segurancaUI();return aviso("Dados antigos apagados. Registros atuais e cópias de segurança mantidos.","ok");}
+if(a==="tnotif"){S.notif=!S.notif;return prefs();}
+if(a==="addp"){S.pessoas.push(pn());pessoasUI();return rasc();}
+if(a==="rp"){S.pessoas.splice(+id,1);if(!S.pessoas.length)S.pessoas=[pn()];pessoasUI();return rasc();}
+if(a==="rf"){const[m,i]=id.split(":");S.fotos[m].splice(+i,1);fotosUI(m);return rasc();}
+if(a==="cancel"){limpar(id);restaurarRasc(id);return;}
+if(a==="copiar"||a==="txt"){const c=compilar(S.mod);if(!c)return aviso("Não há registros neste filtro para exportar.","warn");
+if(a==="txt"){await baixar("compilado-"+S.mod+"-"+hoje()+".txt",c,"text/plain;charset=utf-8");return;}
+try{await navigator.clipboard.writeText(c);aviso("Compilado copiado.","ok");}catch(_){aviso("O navegador bloqueou a cópia. Use 'Baixar .txt'.","warn");}return;}
+if(a==="bk"){if(!S.regs.length)return aviso("Não há registros para fazer backup.","warn");
+const registros=S.regs.map(r=>Object.assign({},r,{fotos:dedupeFotos(r.fotos)}));
+const nome="backup-coal-"+hoje()+".json",t=JSON.stringify({app:"Hub de Campo — PGRS (COAL, Notas e Notificações)",versaoBackup:2,geradoEm:agora(),totalRegistros:registros.length,totalFotos:registros.reduce((a,r)=>a+r.fotos.length,0),checksum:checksumTexto(JSON.stringify(registros)),registros}),mb=t.length/1048576;
+const ok=await baixar(nome,t,"application/json");
+if(ok){try{localStorage.setItem(BK,agora());}catch(_){}pill();
+if(mb>=50)aviso("Backup \""+nome+"\" ("+mb.toFixed(1)+" MB) — arquivo grande: considere excluir registros já enviados.","warn");}
+return;}
+if(a==="xlsx"){const L=visiveis("coal").slice().sort((x,y)=>String(x.data).localeCompare(String(y.data))||String(x.criadoEm).localeCompare(String(y.criadoEm)));
+if(!L.length)return aviso("Não há visitas COAL neste filtro para gerar a planilha.","warn");
+try{const nome=nomePlanilha(L);await baixar(nome,montarPlanilhaCoal(L),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");}
+catch(_){aviso("Não foi possível gerar a planilha. Gere um backup e tente de novo.","warn");}
+return;}
+const r=S.regs.find(x=>x.id===id);if(!r)return;
+if(a==="edit")return editar(r);
+if(a==="del"){S.del=id;return render();}
+if(a==="delno"){S.del=null;return render();}
+if(a==="delok"){S.regs=S.regs.filter(x=>x!==r);S.del=null;await idb("readwrite",s=>s.delete(id));espelho();if(S.edit[r.modulo]===id){limpar(r.modulo);restaurarRasc(r.modulo);}render();pill();return aviso("Registro excluído.","ok");}
+if(a==="res"){r.resolvida=!r.resolvida;r.atualizadoEm=agora();await gravar(r);render();}}
+document.addEventListener("click",e=>{const t=e.target;
+if(t.closest("#zoomb")){$("zoomb").classList.remove("show");return;}
+if(t.matches("img.th")){$("zoom").src=t.src;$("zoomb").classList.add("show");return;}
+const sb=t.closest("[data-sub]");if(sb){painel(sb.closest(".view").id.slice(2),sb.dataset.sub);return;}
+const mb=t.closest("[data-mod]");if(mb){trocar(mb.dataset.mod);return;}
+const ac=t.closest("[data-act]");if(ac)acao(ac.dataset.act,ac.dataset.id);});
+function aoMudar(e){const t=e.target;
+if(t.type==="file"){
+/* O navegador dispara "input" E "change" na mesma seleção.
+   Tratar arquivo só no "change" evita foto duplicada e restauração dupla. */
+if(e.type!=="change")return;
+if(t.id==="rest"&&t.files[0])restaurar(t.files[0]);
+else if(t.id.indexOf("ph-")===0&&t.files.length)addFotos(t.id.slice(3),[...t.files]);
+return;}
+const p=t.closest&&t.closest(".pp");if(p&&t.dataset.k){const i=+p.dataset.i,k=t.dataset.k;if(k==="vezes"){const n=parseInt(t.value,10);S.pessoas[i].vezes=n>0?n:1;}else S.pessoas[i][k]=t.value;}
+if(t.id==="busca"||t.id==="periodo")render();
+if(t.id==="previa-busca"||t.id==="previa-modulo"||t.id==="previa-mes")renderPrevia();
+if(t.closest&&t.closest("form"))rasc();}
+document.addEventListener("input",aoMudar);document.addEventListener("change",aoMudar);
+document.addEventListener("submit",e=>{e.preventDefault();salvar(e.target.id.slice(2));});
+window.addEventListener("pagehide",salvarRasc);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")salvarRasc();});
+/* ===== início ===== */
+async function init(){
+try{const p=JSON.parse(localStorage.getItem(PREF)||"{}");if(p.tema==="light")S.tema="light";if(typeof p.mostrarNotif==="boolean")S.notif=p.mostrarNotif;}catch(_){}
+S.pessoas=[pn()];montar();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(_){}
+S.db=await abrir();
+let all=await idb("readonly",s=>s.getAll());
+if(!Array.isArray(all))all=[];
+S.draft=all.find(r=>r&&r.id===DR)||{};
+let regsBanco=all.filter(r=>r&&r.id&&String(r.id).indexOf("__")!==0)
+.map(r=>Object.assign({},r,{fotos:dedupeFotos(r.fotos)}));
+let esp=[];try{esp=JSON.parse(localStorage.getItem(FB)||"[]");}catch(_){esp=[];}
+const legadoLS=fontesAntigas();
+const legadoDB=await bancosAntigos();
+const antigos=unirFontes([esp,legadoLS.regs,legadoDB]);
+LEGADO={chaves:legadoLS.chaves,total:unirFontes([legadoLS.regs]).length};
+await listarSnapshots();
+let versaoSalva=null;try{versaoSalva=localStorage.getItem(VERK);}catch(_){}
+const plano=planejarAtualizacao({versaoSalva,versaoAtual:APP_VER,regsAtuais:regsBanco,regsAntigos:antigos,snapshots:SNAPSHOTS});
+let snapCriado=null;
+if(plano.criarSnapshot)snapCriado=await criarSnapshot(unirFontes([regsBanco,antigos]),versaoSalva,APP_VER,"antes de atualizar");
+const mescla=mesclarPreservandoFotos(regsBanco,antigos);
+S.regs=mescla.regs;
+if(mescla.mudancas.length&&S.db)await idb("readwrite",s=>{mescla.mudancas.forEach(r=>s.put(r));return null;});
+if(plano.mudouVersao){
+gravarLog(entradaLog({data:agora(),de:versaoSalva,para:APP_VER,antes:plano.antes,depois:S.regs.length,snapshotId:snapCriado?snapCriado.id:null,motivo:"atualização"}));
+try{localStorage.setItem(VERK,APP_VER);}catch(_){}
+if(S.regs.length)setTimeout(()=>aviso("Atualização concluída: "+S.regs.length+" registro(s) da versão anterior foram mantidos"+(snapCriado?". Cópia de segurança criada antes de atualizar.":"."),"ok"),600);
+}else if(plano.recuperar){
+setTimeout(()=>aviso("Não encontrei registros nesta versão, mas existe uma cópia de segurança. Toque em \"Recuperar dados da versão anterior\" em Segurança dos dados.","warn"),600);}
+espelho();
+MODS.forEach(m=>{if($(m+"-data"))$(m+"-data").value=hoje();});
+$("coal-shopping").value="Vila Velha";
+MODS.forEach(m=>{restaurarRasc(m);refUI(m);});
+prefs();trocar("coal");pill();segurancaUI();
+if(!S.db)aviso("Banco do navegador indisponível: usando modo reserva, as fotos NÃO serão guardadas.","warn");}
+init().catch(()=>aviso("Erro ao iniciar. Recarregue a página; seus dados salvos não foram apagados.","warn"));
+})();
+</script>
+<script>document.addEventListener('click',e=>{if(e.target.id==='nav-notif'){e.preventDefault();e.stopImmediatePropagation();if(window.parent!==window)window.parent.postMessage({hub:'abrir',modulo:'notificacoes.html'},'*');}},true);</script></body>
+</html>
