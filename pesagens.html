@@ -834,7 +834,7 @@
       }
     }
   </style>
-<style>*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}input,select,textarea,button{max-width:100%}input[type=date],input[type=month]{width:100%;min-width:0}</style><style>input[type=date],input[type=month]{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;-webkit-appearance:none;appearance:none;text-align:center}header{position:static!important}</style><style>input[type=date],input[type=month]{inline-size:100%!important;min-inline-size:0!important;max-inline-size:100%!important;box-sizing:border-box!important;padding-inline:10px!important}</style><style>input[type=date],input[type=month]{width:calc(100% - 30px)!important;max-width:calc(100% - 30px)!important;margin-right:0!important}</style></head>
+<style>*,*::before,*::after{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}input,select,textarea,button{max-width:100%}input[type=date],input[type=month]{width:100%;min-width:0}</style><style>input[type=date],input[type=month]{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;-webkit-appearance:none;appearance:none;text-align:center}header{position:static!important}</style><style>input[type=date],input[type=month]{inline-size:100%!important;min-inline-size:0!important;max-inline-size:100%!important;box-sizing:border-box!important;padding-inline:10px!important}</style><style>input[type=date],input[type=month]{width:calc(100% - 30px)!important;max-width:calc(100% - 30px)!important;margin-right:0!important}</style><style>#resumo-mensal-container,#previsao-mensal-container{display:none}body.mostrarResumo #resumo-mensal-container,body.mostrarResumo #previsao-mensal-container{display:block}</style></head>
 <body data-theme="dark">
   <header class="topbar">
     <div class="topbar-main">
@@ -4625,7 +4625,7 @@ return '<h3>'+titulo+'</h3>'+Object.keys(nomes).map(k=>'<div style="margin:6px 0
 async function desenhar(meses){const regs=await ler();document.getElementById('grafico').innerHTML=meses.map(m=>barras(m,totais(regs,m))).join('');}
 const hoje=new Date();const mesAtual=hoje.toISOString().slice(0,7);
 document.getElementById('mesA').value=mesAtual;document.getElementById('mesB').value=mesAtual;
-document.getElementById('btnResumo').onclick=()=>{const c=document.getElementById('grafConteudo');const abrir=c.style.display==='none';c.style.display=abrir?'block':'none';document.getElementById('btnResumo').textContent=abrir?'Ocultar resumo e gráficos':'Mostrar resumo e gráficos';if(abrir)desenhar([mesAtual]);};
+document.getElementById('btnResumo').onclick=()=>{const c=document.getElementById('grafConteudo');const abrir=c.style.display==='none';document.body.classList.toggle('mostrarResumo',abrir);c.style.display=abrir?'block':'none';document.getElementById('btnResumo').textContent=abrir?'Ocultar resumo e gráficos':'Mostrar resumo e gráficos';if(abrir)desenhar([mesAtual]);};
 document.getElementById('btnComparar').onclick=()=>desenhar([document.getElementById('mesA').value,document.getElementById('mesB').value].filter(Boolean));
 document.getElementById('btn3meses').onclick=()=>{const ms=[];for(let i=2;i>=0;i--){const d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1);ms.push(d.toISOString().slice(0,7));}desenhar(ms);};
 document.getElementById('btnDedupe').onclick=async()=>{const regs=await ler();const vistos={};const apagar=[];
