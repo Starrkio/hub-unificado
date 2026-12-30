@@ -596,5 +596,12 @@ async function gerarDoRegistro(card){
 }
 }
 </script>
-</body>
+<script>
+document.getElementById('tabImportar').addEventListener('click',()=>{
+ const req=indexedDB.open('HUB_PGRS_V1');
+ req.onsuccess=()=>{try{const tx=req.result.transaction('registros','readonly');const g=tx.objectStore('registros').getAll();
+ g.onsuccess=()=>{const regs=(g.result||[]).filter(r=>r.modulo==='notif');
+  if(regs.length){registrosImportados=encontrarRegistros({registros:regs});renderRegistros();toast(registrosImportados.length+' registro(s) do Hub carregado(s).');}};}catch(e){}};
+});
+</script></body>
 </html>
