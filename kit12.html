@@ -147,12 +147,12 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <label>Assinatura do lojista (opcional)</label><canvas id="canvasAssinatura" class="canvas assinatura"></canvas>
 <div class="grade"><button type="button" id="limparAssinatura">Limpar assinatura</button><button type="button" id="baixarAssinatura">Baixar assinatura</button></div>
 <details><summary>Documento e assinatura</summary>
-<div class="dupla"><div><label>Prazo (dias)</label><input type="number" inputmode="numeric"></div>
-<div><label>Título</label><input></div>
-<div><label>Quem assina</label><input></div><div><label>Cargo</label><input></div></div>
-<label>Observação (opcional, entra após o motivo)</label><textarea></textarea></details>
+<div class="dupla"><div><label>Prazo (dias)</label><input type="number" inputmode="numeric" id="notifPrazo"></div>
+<div><label>Título</label><input id="notifTitulo" value="DESCARTE IRREGULAR"></div>
+<div><label>Quem assina</label><input id="notifAssina"></div><div><label>Cargo</label><input id="notifCargo"></div></div>
+<label>Observação (opcional, entra após o motivo)</label><textarea id="notifObs"></textarea></details>
 <button class="principal" type="button" id="salvarNotif">Baixar Word (.docx)</button>
-<div class="grade"><button type="button">Compartilhar</button><button type="button">Prévia</button></div>
+<div class="grade"><button type="button" id="compartilharNotif">Compartilhar</button><button type="button" id="previaNotif">Prévia</button></div><div id="previaDocumento" class="oculto" style="border:1px solid #cfe0ec;border-radius:14px;padding:16px;margin-top:12px;background:#fff;color:#123;white-space:pre-wrap;line-height:1.5"></div>
 <details><summary>Geradas neste aparelho</summary><div class="vazio">Nenhuma notificação gerada</div></details>
 </div><section class="card"><h3>Voltar na loja</h3><div id="reverificacoes"></div></section>
 </section>
@@ -204,7 +204,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 $$('[data-seg]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...g.children].forEach(x=>x.classList.toggle('ativo',x===b));
 if(b.dataset.sub)['coalForm','notasForm','previaCoal'].forEach(id=>document.getElementById(id).classList.toggle('oculto',id!==b.dataset.sub))}));
-const hoje=new Date(),iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let hoje=new Date();const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $$('.hoje').forEach(i=>i.value=iso(hoje));$$('.mes').forEach(i=>i.value=iso(hoje).slice(0,7));
 const cargos=['Atendente','Líder','Gerente','Cozinheiro (a)','Supervisor (a)','Proprietário (a)','Lojista','Operador','Outro'];
 function pessoa(){const d=document.createElement('div');d.className='pessoa';
@@ -244,8 +244,11 @@ $('#limparMtr').onclick=()=>{$('#colarMtr').value='';$('#colarMtr').focus()};
 // Kit de Campo 1.1 — recursos de teste (dados só neste aparelho)
 const LS='kitCampo11';let dados=JSON.parse(localStorage.getItem(LS)||'{"visitas":[],"notifs":[]}');
 const salvar=()=>localStorage.setItem(LS,JSON.stringify(dados));
+(function deduplicar(){const vistos=new Map();dados.notifs=dados.notifs.filter(n=>{const k=[(n.loja||'').trim().toLowerCase(),n.numero,n.data,(n.motivo||'').trim().toLowerCase()].join('|');
+if(vistos.has(k)){const a=vistos.get(k);a.rev7=a.rev7||n.rev7;a.rev14=a.rev14||n.rev14;return false}vistos.set(k,n);return true});
+const vv=new Set();dados.visitas=dados.visitas.filter(v=>{const k=(v.loja||'').trim().toLowerCase()+'|'+v.data;if(vv.has(k))return false;vv.add(k);return true});salvar()})();
 const fmt=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR');
-const hojeISO=iso(hoje);
+let hojeISO=iso(hoje);
 // 9) terça/sexta
 const dia=hoje.getDay();const av=$('#avisoDia');
 if(dia===2||dia===5){av.textContent='Hoje: troca da compactadora e coleta de orgânico.';av.classList.remove('oculto')}
@@ -255,13 +258,41 @@ addEventListener('online',updOff);addEventListener('offline',updOff);updOff();
 // 8) contador + salvar visita
 function contador(){const m=hojeISO.slice(0,7);const n=dados.visitas.filter(v=>v.data.startsWith(m)).length;
 $('#contadorVisitas').textContent=n+' visita(s) neste mês.'}
-$('#salvarCoal').onclick=()=>{const loja=$('#coalLoja').value.trim();if(!loja)return alert('Informe a loja.');
-dados.visitas.push({loja,data:hojeISO});salvar();contador();alert('Visita salva: '+loja)};contador();
+let salvando=false;function travarSalvar(on){['#salvarCoal','#salvarNotif','#rodSalvar'].forEach(sel=>{const b=$(sel);if(b)b.disabled=on})}
+$('#salvarCoal').onclick=()=>{if(salvando)return;const loja=$('#coalLoja').value.trim();if(!loja)return alert('Informe a loja.');
+salvando=true;travarSalvar(true);
+if(!dados.visitas.some(v=>v.loja.trim().toLowerCase()===loja.toLowerCase()&&v.data===hojeISO))dados.visitas.push({loja,data:hojeISO});
+salvar();contador();alert('Visita salva: '+loja);setTimeout(()=>{salvando=false;travarSalvar(false)},600)};contador();
 // salvar notificação (histórico local p/ reverificação e loja repetida)
 function numeroAtual(){return [...$('#segNumero').children].findIndex(b=>b.classList.contains('ativo'))+1}
-$('#salvarNotif').onclick=()=>{const loja=$('#notifLoja').value.trim();if(!loja)return alert('Informe a loja.');
-dados.notifs.push({loja,numero:numeroAtual(),motivo:$('#campoMotivo').value,data:hojeISO,rev7:false,rev14:false});
-salvar();reverificacoes();alert('Notificação registrada: '+loja+' ('+numeroAtual()+'ª)')};
+function dadosNotif(){const loja=$('#notifLoja').value.trim();return{loja,numero:numeroAtual(),motivo:$('#campoMotivo').value.trim(),
+data:hojeISO,prazo:($('#notifPrazo')||{}).value||'',titulo:(($('#notifTitulo')||{}).value||'DESCARTE IRREGULAR').trim()||'DESCARTE IRREGULAR',
+assina:(($('#notifAssina')||{}).value||'').trim(),cargo:(($('#notifCargo')||{}).value||'').trim(),obs:(($('#notifObs')||{}).value||'').trim()}}
+function textoNotif(d){return [d.numero+'ª NOTIFICAÇÃO — '+d.titulo,'','Loja: '+d.loja,'Data: '+fmt(d.data),'',
+'Notificamos a loja acima quanto '+d.motivo+'.'+(d.obs?' '+d.obs:''),
+d.prazo?'Prazo para adequação: '+d.prazo+' dia(s).':'','',
+'Assinatura do lojista (opcional): ______________________','',
+(d.assina||'________________________')+(d.cargo?'\n'+d.cargo:'')].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
+function registrarNotif(d){const k=n=>[(n.loja||'').trim().toLowerCase(),n.numero,n.data,(n.motivo||'').trim().toLowerCase()].join('|');
+if(!dados.notifs.some(n=>k(n)===k(d)))dados.notifs.push({loja:d.loja,numero:d.numero,motivo:d.motivo,data:d.data,rev7:false,rev14:false});
+salvar();reverificacoes()}
+async function entregarNotif(){if(salvando)return;const d=dadosNotif();if(!d.loja)return alert('Informe a loja.');
+salvando=true;travarSalvar(true);
+try{registrarNotif(d);const blob=await gerarDocxNotif(d);
+const nome=(d.numero+'ª NOTIFICAÇÃO - '+d.loja+' - '+d.titulo+'.docx').replace(/[\\/:*?"<>|]/g,'-');
+await baixar(blob,nome)}catch(e){alert('Não consegui gerar o Word: '+(e&&e.message||e))}
+finally{setTimeout(()=>{salvando=false;travarSalvar(false)},600)}}
+$('#salvarNotif').onclick=entregarNotif;
+const btnComp=$('#compartilharNotif');if(btnComp)btnComp.onclick=entregarNotif;
+const btnPrev=$('#previaNotif');if(btnPrev)btnPrev.onclick=()=>{const d=dadosNotif();const box=$('#previaDocumento');
+if(!d.loja)return alert('Informe a loja.');
+box.textContent=textoNotif(d);
+const inp=document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]');
+[...(inp?inp.files:[])].slice(0,3).forEach(f=>{const img=document.createElement('img');img.src=URL.createObjectURL(f);
+img.style.cssText='display:block;max-width:100%;border-radius:10px;margin-top:12px';box.appendChild(img)});
+if(assinaturaDesenhada){const img=document.createElement('img');img.src=$('#canvasAssinatura').toDataURL('image/png');
+img.style.cssText='display:block;max-width:260px;margin-top:12px';box.appendChild(img)}
+box.classList.remove('oculto');box.scrollIntoView({behavior:'smooth',block:'start'})};
 // 7) loja repetida
 $('#lojaRepetida').onclick=()=>{const loja=$('#notifLoja').value.trim().toLowerCase();
 const ants=dados.notifs.filter(n=>n.loja.toLowerCase()===loja);
@@ -272,7 +303,7 @@ $('#campoMotivo').value=ult.motivo;
 $('#repetidaInfo').textContent=ult.loja+': última foi a '+ult.numero+'ª em '+fmt(ult.data)+'. Preparada a '+prox+'ª com o mesmo motivo.'};
 // 5) reverificações 7/14
 function reverificacoes(){const box=$('#reverificacoes');const itens=[];
-dados.notifs.forEach((n,i)=>{[7,14].forEach(p=>{if(n['rev'+p])return;const venc=new Date(n.data+'T12:00');venc.setDate(venc.getDate()+p);
+const _vistosRev=new Set();dados.notifs.forEach((n,i)=>{[7,14].forEach(p=>{if(n['rev'+p])return;const _k=[(n.loja||'').toLowerCase(),n.numero,n.data,p].join('|');if(_vistosRev.has(_k))return;_vistosRev.add(_k);const venc=new Date(n.data+'T12:00');venc.setDate(venc.getDate()+p);
 itens.push({n,i,p,venc})})});
 if(!itens.length){box.innerHTML='<div class="vazio">Nenhuma reverificação pendente</div>';return}
 box.innerHTML=itens.sort((a,b)=>a.venc-b.venc).map(x=>{const vencida=x.venc<new Date(hojeISO+'T12:00');
@@ -297,7 +328,50 @@ const txt=['Relatório semanal — rascunho','Período: '+fmt(iniISO)+' a '+fmt(
 const t=$('#rascunho');t.value=txt;t.classList.remove('oculto')};
 $('#copiarRelatorio').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('#rascunho').value);
 $('#baixarRelatorio').onclick=()=>baixar(new Blob([$('#rascunho').value],{type:'text/plain'}),'relatorio-semanal-rascunho.txt');
-function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click()}
+async function baixar(blob,nome){try{const arq=new File([blob],nome,{type:blob.type||'application/octet-stream'});
+if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],title:nome});return true}}
+catch(e){if(e&&e.name==='AbortError')return false}
+const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
+// --- .docx minimo (zip sem compressao) com texto, fotos e assinatura ---
+const _crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function _crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function _zipStore(arquivos){const enc=new TextEncoder();let offset=0;const partes=[],central=[];
+arquivos.forEach(({nome,dados})=>{const nb=enc.encode(nome),crc=_crc32(dados);
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+h.setUint32(14,crc,true);h.setUint32(18,dados.length,true);h.setUint32(22,dados.length,true);h.setUint16(26,nb.length,true);
+partes.push(new Uint8Array(h.buffer),nb,dados);
+const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+c.setUint32(16,crc,true);c.setUint32(20,dados.length,true);c.setUint32(24,dados.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,offset,true);
+central.push(new Uint8Array(c.buffer),nb);offset+=30+nb.length+dados.length});
+const tamCentral=central.reduce((a,x)=>a+x.length,0);
+const fim=new DataView(new ArrayBuffer(22));fim.setUint32(0,0x06054b50,true);fim.setUint16(8,arquivos.length,true);
+fim.setUint16(10,arquivos.length,true);fim.setUint32(12,tamCentral,true);fim.setUint32(16,offset,true);
+return new Blob([...partes,...central,new Uint8Array(fim.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const _escXml=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let assinaturaDesenhada=false;
+async function gerarDocxNotif(d){const enc=new TextEncoder();const imagens=[];
+const inp=document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]');
+for(const f of [...(inp?inp.files:[])].slice(0,3)){try{const bmp=await createImageBitmap(f);
+const cv=document.createElement('canvas');const esc=Math.min(1,900/bmp.width);cv.width=Math.round(bmp.width*esc);cv.height=Math.round(bmp.height*esc);
+cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
+imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'jpeg',w:cv.width,h:cv.height})}catch(_){}}
+if(assinaturaDesenhada){try{const b=await new Promise(r=>$('#canvasAssinatura').toBlob(r,'image/png'));
+imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'png',w:640,h:300,assinatura:true})}catch(_){}}
+const par=t=>'<w:p><w:r><w:t xml:space="preserve">'+_escXml(t)+'</w:t></w:r></w:p>';
+const imgXml=(im,i)=>{const cx=5486400,cy=Math.round(cx*im.h/im.w);
+return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(i+1)+'" name="Imagem '+(i+1)+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img'+(i+1)+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+(i+1)+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'};
+const fotos=imagens.filter(i=>!i.assinatura),ass=imagens.filter(i=>i.assinatura);
+let corpo=textoNotif(d).split('\n').map(par).join('');
+corpo+=fotos.map((im,i)=>imgXml(im,imagens.indexOf(im))).join('')+ass.map(im=>imgXml(im,imagens.indexOf(im))).join('');
+const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+corpo+'</w:body></w:document>';
+const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+imagens.map((im,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/img'+(i+1)+'.'+im.ext+'"/>').join('')+'</Relationships>';
+const tipos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+const relRaiz='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+return _zipStore([{nome:'[Content_Types].xml',dados:enc.encode(tipos)},{nome:'_rels/.rels',dados:enc.encode(relRaiz)},
+{nome:'word/document.xml',dados:enc.encode(doc)},{nome:'word/_rels/document.xml.rels',dados:enc.encode(rels)},
+...imagens.map((im,i)=>({nome:'word/media/img'+(i+1)+'.'+im.ext,dados:im.dados}))])}
 // 2) marcar na foto + 6) assinatura (desenho com dedo/mouse)
 function desenhavel(canvas,cor,largura){const ctx=canvas.getContext('2d');let desenhando=false,ult=null;
 const pos=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}};
@@ -316,8 +390,9 @@ imgBase=img;$('#marcarFoto').classList.remove('oculto')};img.src=URL.createObjec
 $('#desfazerMarca').onclick=()=>{if(imgBase)ctxFoto.drawImage(imgBase,0,0)};
 $('#baixarFotoMarcada').onclick=()=>cvFoto.toBlob(b=>baixar(b,'foto-marcada.png'));
 const cvAss=$('#canvasAssinatura');cvAss.width=640;cvAss.height=300;desenhavel(cvAss,'#082432',3);
-$('#limparAssinatura').onclick=()=>cvAss.getContext('2d').clearRect(0,0,cvAss.width,cvAss.height);
-$('#baixarAssinatura').onclick=()=>cvAss.toBlob(b=>baixar(b,'assinatura.png'));
+$('#limparAssinatura').onclick=()=>{cvAss.getContext('2d').clearRect(0,0,cvAss.width,cvAss.height);assinaturaDesenhada=false};
+cvAss.addEventListener('pointerdown',()=>assinaturaDesenhada=true);
+$('#baixarAssinatura').onclick=()=>cvAss.toBlob(b=>baixar(b,'assinatura-lojista.png'));
 
 // Observado: frases combináveis + frases salvas no aparelho
 const obs=$('#observado'),chipsBox=$('#chipsObservado');
@@ -2881,7 +2956,9 @@ function aplicaBloqueio(){linkEl.readOnly=bloqueado;linkEl.style.opacity=bloquea
 btnBloq.onclick=()=>{if(!bloqueado){if(!linkEl.value.trim())return;bloqueado=true}else{if(!confirm('Desbloquear o link para redefinir?'))return;bloqueado=false}localStorage.setItem('kitLinkBloqueado',bloqueado?'1':'0');salva();aplicaBloqueio()};
 linkEl.addEventListener('input',()=>{if(bloqueado)return;salva();desenhaQr()});
 document.getElementById('addContato').onclick=()=>{contatos.push({nome:'',valor:''});salva();render()};
-document.getElementById('baixarQr').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-contatos-uteis.png';a.click()});
+document.getElementById('baixarQr').onclick=()=>cv.toBlob(async b=>{const nome='qr-contatos-uteis.png';
+try{const arq=new File([b],nome,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],title:nome});return}}catch(e){if(e&&e.name==='AbortError')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove()});
 document.getElementById('copiarLinkContatos').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(linkEl.value.trim());
 render();aplicaBloqueio();
 })();
@@ -2891,8 +2968,33 @@ function ir(i){telas.forEach((t,j)=>t.classList.toggle('ativa',i===j));rod.class
 document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(+b.dataset.ir));
 document.getElementById('rodVoltar').onclick=()=>ir(0);
 document.getElementById('rodFoto').onclick=()=>{const a=document.querySelector('.tela.ativa input[type=file]');if(a)a.click()};
-document.getElementById('rodSalvar').onclick=()=>{const i=telas.findIndex(t=>t.classList.contains('ativa'));const b=document.getElementById(i===1?'salvarCoal':'salvarNotif');if(b)b.click()};
+document.getElementById('rodSalvar').onclick=()=>{const i=telas.findIndex(t=>t.classList.contains('ativa'));const b=document.getElementById(i===1?'salvarCoal':'salvarNotif');if(b&&!b.disabled)b.click()};
 const ba=document.getElementById('btnAnotacao');ba.onclick=()=>document.getElementById('anotacaoRapida').classList.toggle('oculto');
 document.getElementById('salvarAnotacao').onclick=()=>{const t=document.getElementById('anotTexto').value.trim();if(!t)return;const k='kit12_anotacoes';const arr=JSON.parse(localStorage.getItem(k)||'[]');arr.push({area:document.getElementById('anotArea').value,texto:t,data:new Date().toISOString()});localStorage.setItem(k,JSON.stringify(arr));document.getElementById('anotTexto').value='';document.getElementById('anotInfo').textContent='Anotação salva.'};
+})();
+</script><script>
+(function(){
+function atualizaDatas(){
+  hoje=new Date();
+  hojeISO=iso(hoje);
+  document.querySelectorAll('.hoje').forEach(function(i){i.value=hojeISO});
+  var av=document.getElementById('avisoDia');
+  if(av){var dia=hoje.getDay();var mostrar=(dia===2||dia===5);
+    if(mostrar)av.textContent='Hoje: troca da compactadora e coleta de orgânico.';
+    av.classList.toggle('oculto',!mostrar);}
+}
+function agendaMeiaNoite(){
+  var agora=new Date();
+  var prox=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1,0,0,1);
+  setTimeout(function(){atualizaDatas();agendaMeiaNoite()},Math.max(1000,prox-agora));
+}
+atualizaDatas();
+agendaMeiaNoite();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)atualizaDatas()});
+addEventListener('pageshow',atualizaDatas);
+addEventListener('focus',atualizaDatas);
+document.addEventListener('click',function(e){
+  if(e.target.closest('[data-ir]')||e.target.closest('#rodVoltar'))atualizaDatas();
+},true);
 })();
 </script></body></html>
