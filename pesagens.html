@@ -4607,5 +4607,33 @@ function mesclarRegistrosPdf(atuais,entrantes){
       init();
     })();
   </script>
-</body>
+<div id="painelGraf" style="margin:12px;padding:14px;border:1px solid #2a4a63;border-radius:14px;background:#10283c;color:#eaf4ff">
+<button id="btnResumo" style="width:100%;padding:12px;border-radius:10px;border:0;background:#1d6fb8;color:#fff;font-weight:700">Mostrar resumo e gráficos</button>
+<div id="grafConteudo" style="display:none;margin-top:12px">
+<label>Mês A <input type="month" id="mesA"></label> <label>Mês B <input type="month" id="mesB"></label>
+<button id="btnComparar" style="padding:10px;border-radius:10px;border:0;background:#2e9e6b;color:#fff;font-weight:700">Comparar</button>
+<button id="btn3meses" style="padding:10px;border-radius:10px;border:0;background:#7a5af8;color:#fff;font-weight:700">Últimos 3 meses</button>
+<button id="btnDedupe" style="padding:10px;border-radius:10px;border:0;background:#b8541d;color:#fff;font-weight:700">Remover duplicados</button>
+<div id="grafico" style="margin-top:12px"></div></div></div>
+<script>
+(function(){
+const painel=document.getElementById('painelGraf');
+function ler(){return new Promise(res=>{const q=indexedDB.open('PESAGENS_MTR_ASAS_DB_V9');q.onsuccess=()=>{const g=q.result.transaction('lancamentos','readonly').objectStore('lancamentos').getAll();g.onsuccess=()=>res(g.result||[]);};q.onerror=()=>res([]);});}
+function totais(regs,mes){const t={reciclaveis:0,rejeito:0,organico:0};regs.filter(r=>(r.dataColeta||'').startsWith(mes)).forEach(r=>(r.itens||[]).forEach(i=>{t[r.categoria]=(t[r.categoria]||0)+(parseFloat(String(i.pesoEmissao).replace(',','.'))||0);}));return t;}
+function barras(titulo,t){const max=Math.max(1,...Object.values(t));const nomes={reciclaveis:'Recicláveis',rejeito:'Rejeito',organico:'Orgânico'};const cores={reciclaveis:'#2e9e6b',rejeito:'#e05252',organico:'#e0a832'};
+return '<h3>'+titulo+'</h3>'+Object.keys(nomes).map(k=>'<div style="margin:6px 0"><div>'+nomes[k]+': '+t[k].toLocaleString('pt-BR')+' kg</div><div style="height:16px;border-radius:8px;background:'+cores[k]+';width:'+Math.round(t[k]/max*100)+'%"></div></div>').join('');}
+async function desenhar(meses){const regs=await ler();document.getElementById('grafico').innerHTML=meses.map(m=>barras(m,totais(regs,m))).join('');}
+const hoje=new Date();const mesAtual=hoje.toISOString().slice(0,7);
+document.getElementById('mesA').value=mesAtual;document.getElementById('mesB').value=mesAtual;
+document.getElementById('btnResumo').onclick=()=>{const c=document.getElementById('grafConteudo');const abrir=c.style.display==='none';c.style.display=abrir?'block':'none';document.getElementById('btnResumo').textContent=abrir?'Ocultar resumo e gráficos':'Mostrar resumo e gráficos';if(abrir)desenhar([mesAtual]);};
+document.getElementById('btnComparar').onclick=()=>desenhar([document.getElementById('mesA').value,document.getElementById('mesB').value].filter(Boolean));
+document.getElementById('btn3meses').onclick=()=>{const ms=[];for(let i=2;i>=0;i--){const d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1);ms.push(d.toISOString().slice(0,7));}desenhar(ms);};
+document.getElementById('btnDedupe').onclick=async()=>{const regs=await ler();const vistos={};const apagar=[];
+regs.sort((a,b)=>(String(b.id).startsWith('mtr_')?1:0)-(String(a.id).startsWith('mtr_')?1:0));
+regs.forEach(r=>{if(!r.numero)return;const k=r.categoria+':'+r.numero;if(vistos[k])apagar.push(r.id);else vistos[k]=1;});
+if(!apagar.length){alert('Nenhum duplicado encontrado.');return;}
+if(!confirm('Remover '+apagar.length+' lançamento(s) duplicado(s)?'))return;
+const q=indexedDB.open('PESAGENS_MTR_ASAS_DB_V9');q.onsuccess=()=>{const tx=q.result.transaction('lancamentos','readwrite');apagar.forEach(id=>tx.objectStore('lancamentos').delete(id));tx.oncomplete=()=>location.reload();};};
+})();
+</script></body>
 </html>
