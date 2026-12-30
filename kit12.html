@@ -51,7 +51,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 .fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fotos img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--borda)}
 @media(max-width:420px){.dupla{grid-template-columns:1fr 1fr;gap:8px}}
 .avisoDia{margin-top:8px;background:rgba(255,255,255,.18);border-radius:10px;padding:8px 10px;font-size:14px;color:#fff}
-.linhaInfo{margin-top:10px;color:var(--azul);font-weight:700;font-size:15px}.canvas{width:100%;max-width:100%;border:1px solid var(--borda);border-radius:12px;background:#fff;touch-action:none}
+.linhaInfo{margin-top:10px;color:var(--azul);font-weight:700;font-size:15px}.canvas{width:100%;max-width:100%;border:1px solid var(--borda);border-radius:12px;background:#fff;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}body.travado{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 .assinatura{height:150px}.galeria{border-top:1px solid #e3eef5;padding:10px 0}.galeria b{color:var(--azul)}
 .galeria .grade{grid-template-columns:1fr 1fr 1fr}.galeria button.ativo{background:var(--azul);color:#fff}
 .chips{display:none;flex-wrap:wrap;gap:8px;margin-top:8px}.chips.aberto{display:flex}
@@ -301,10 +301,13 @@ function baixar(blob,nome){const a=document.createElement('a');a.href=URL.create
 // 2) marcar na foto + 6) assinatura (desenho com dedo/mouse)
 function desenhavel(canvas,cor,largura){const ctx=canvas.getContext('2d');let desenhando=false,ult=null;
 const pos=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}};
-canvas.addEventListener('pointerdown',e=>{desenhando=true;ult=pos(e);canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!desenhando)return;const p=pos(e);
+let scrollY0=0;const travar=()=>{scrollY0=window.scrollY;document.body.style.top=(-scrollY0)+'px';document.body.classList.add('travado')};
+const destravar=()=>{document.body.classList.remove('travado');document.body.style.top='';window.scrollTo(0,scrollY0)};
+['touchstart','touchmove','touchend'].forEach(ev=>canvas.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();desenhando=true;ult=pos(e);travar();try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(!desenhando)return;e.preventDefault();const p=pos(e);
 ctx.strokeStyle=cor;ctx.lineWidth=largura;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ult.x,ult.y);ctx.lineTo(p.x,p.y);ctx.stroke();ult=p});
-['pointerup','pointercancel'].forEach(ev=>canvas.addEventListener(ev,()=>desenhando=false));return ctx}
+['pointerup','pointercancel','pointerleave'].forEach(ev=>canvas.addEventListener(ev,()=>{if(desenhando){desenhando=false;destravar()}}));return ctx}
 const cvFoto=$('#canvasFoto'),ctxFoto=desenhavel(cvFoto,'#e53935',5);let imgBase=null;
 document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]').addEventListener('change',e=>{
 const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
