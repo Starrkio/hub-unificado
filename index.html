@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Hub de Campo Unificado</title>
 <style>body{margin:0;font-family:system-ui;background:#0f2e23;color:#fff}header{padding:10px 12px}h1{font-size:16px;margin:0 0 8px}nav{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;background:#ffffff22;color:#fff}button.on{background:#fff;color:#0f2e23}iframe{width:100%;height:calc(100dvh - 178px);display:block;border:0;background:#fff}.nota{font-size:12px;opacity:.9;margin-top:8px}#status{font-size:13px;margin-top:6px}</style></head>
 <body><header><h1>Hub de Campo Unificado</h1><nav>
-<button data-src="coal.html?v=13" class="on">COAL / Visitas</button>
-<button data-src="notificacoes.html?v=13">Notificações</button>
-<button data-src="pesagens.html?v=13">Pesagens / MTR</button>
+<button data-src="coal.html?v=14" class="on">COAL / Visitas</button>
+<button data-src="notificacoes.html?v=14">Notificações</button>
+<button data-src="pesagens.html?v=14">Pesagens / MTR</button>
 <button id="exp">⬇ Backup único</button>
 <button id="imp">⬆ Restaurar backup</button>
 <input type="file" id="arq" accept=".json,application/json" hidden>
 </nav><div class="nota">Saídas: planilha de visitas no COAL · planilha de pesagens em Pesagens/MTR · notificação Word em Notificações. Dados salvos neste aparelho.</div><div id="status"></div></header>
-<iframe id="mod" src="coal.html?v=13" title="Módulo"></iframe>
+<iframe id="mod" src="coal.html?v=14" title="Módulo"></iframe>
 <script>
 const DBS=["HUB_PGRS_V1","HUB_PGRS_SNAPSHOTS_V1","PESAGENS_MTR_ASAS_DB_V9","PESAGENS_MTR_SNAPSHOTS_V1"];
 const st=t=>document.getElementById('status').textContent=t;
