@@ -73,7 +73,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <div class="card"><button class="principal grande" type="button" id="btnAnotacao" style="margin-top:0">Anotação rápida</button>
 <div id="anotacaoRapida" class="oculto"><label>Área</label><select id="anotArea"><option>Galeria L1</option><option>Galeria L2</option><option>Central de resíduos</option><option>Doca</option><option>Praça de alimentação</option><option>Outra área</option></select>
 <label>Anotação</label><textarea id="anotTexto" placeholder="O que aconteceu agora?"></textarea>
-<button class="principal" type="button" id="salvarAnotacao">Salvar anotação</button><div class="linhaInfo" id="anotInfo"></div></div>
+<button class="principal" type="button" id="salvarAnotacao">Salvar anotação</button><div class="linhaInfo" id="anotInfo"></div><div id="listaAnotacoes"></div></div>
 <button class="principal grande" type="button" data-ir="2">Notificar</button>
 <button class="principal grande" type="button" data-ir="1">Visita COAL</button>
 <button class="principal grande" type="button" data-ir="3">Escritório</button></div>
@@ -83,7 +83,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <div class="card"><div class="seg" data-seg><button class="ativo" data-sub="coalForm">COAL</button><button data-sub="notasForm">Notas da Semana</button><button data-sub="previaCoal">Prévia</button></div>
 <div id="coalForm">
 <div class="dupla"><div class="oculto"><label>Shopping</label><input value="Shopping Vila Velha"></div>
-<div><label>Data da visita</label><input type="date" class="hoje"></div></div>
+<div><label>Data da visita</label><input type="date" class="hoje" id="coalData"></div></div>
 <label>Loja / restaurante *</label><input id="coalLoja" placeholder="Nome da loja">
 <h3 style="margin-top:16px">Pessoas que ouviram a orientação *</h3>
 <div id="pessoas"></div>
@@ -103,7 +103,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <div class="chips" id="chipsObservado"><button type="button" class="chip" data-frase="Loja com descarte organizado no momento da visita.">Loja com descarte organizado no momento da visita.</button><button type="button" class="chip" data-frase="Equipe ciente do procedimento de separação.">Equipe ciente do procedimento de separação.</button><button type="button" class="chip" data-frase="Contêiner da galeria em uso correto, sem acúmulo no entorno.">Contêiner da galeria em uso correto, sem acúmulo no entorno.</button><button type="button" class="chip" data-frase="Papelão desmontado e acondicionado adequadamente.">Papelão desmontado e acondicionado adequadamente.</button><button type="button" class="chip" data-frase="Sem ocorrências no corredor técnico no momento da ronda.">Sem ocorrências no corredor técnico no momento da ronda.</button><button type="button" class="chip" data-frase="Orientação reforçada quanto à separação de orgânico e reciclável.">Orientação reforçada quanto à separação de orgânico e reciclável.</button><button type="button" class="chip" data-frase="Loja sem geração de orgânico; descarte seco em conformidade.">Loja sem geração de orgânico; descarte seco em conformidade.</button><button type="button" class="chip" data-frase="Funcionário orientado sobre o ponto correto de descarte.">Funcionário orientado sobre o ponto correto de descarte.</button><button type="button" class="chip" data-frase="Coletores internos identificados e em uso.">Coletores internos identificados e em uso.</button><button type="button" class="chip" data-frase="Área de descarte da loja limpa e sem odor no momento da visita.">Área de descarte da loja limpa e sem odor no momento da visita.</button><button type="button" class="chip" data-frase="Resíduos acondicionados em sacos fechados, sem vazamento.">Resíduos acondicionados em sacos fechados, sem vazamento.</button><button type="button" class="chip" data-frase="Equipe receptiva à orientação, sem resistência.">Equipe receptiva à orientação, sem resistência.</button><button type="button" class="chip" data-frase="Pequena mistura de reciclável com rejeito constatada e corrigida na hora.">Pequena mistura de reciclável com rejeito constatada e corrigida na hora.</button><button type="button" class="chip" data-frase="Caixas de papelão ainda montadas; equipe orientada a desmontar.">Caixas de papelão ainda montadas; equipe orientada a desmontar.</button><button type="button" class="chip" data-frase="Contêiner próximo cheio no momento da visita, sem descarte no chão.">Contêiner próximo cheio no momento da visita, sem descarte no chão.</button><button type="button" class="chip" data-frase="Saco de resíduo aguardando coleta dentro da loja, sem acúmulo no corredor.">Saco de resíduo aguardando coleta dentro da loja, sem acúmulo no corredor.</button><button type="button" class="chip" data-frase="Funcionário novo ainda sem orientação completa; procedimento explicado.">Funcionário novo ainda sem orientação completa; procedimento explicado.</button><button type="button" class="chip" data-frase="Coletor de orgânico sem tampa no momento da visita; orientação reforçada.">Coletor de orgânico sem tampa no momento da visita; orientação reforçada.</button></div>
 <textarea id="observado" style="margin-top:10px"></textarea>
 <div class="salvarFrase"><input id="novaFrase" placeholder="Nova frase do observado"><button type="button" class="sec" id="salvarFrase">Salvar frase</button></div>
-<label>Orientações passadas</label><textarea></textarea>
+<label>Orientações passadas</label><textarea id="qOrientacoes"></textarea>
 <label>8. Combinado / pendências</label><textarea id="qCombinado"></textarea>
 <label>Prazo de reverificação</label><input type="date" id="qPrazo">
 <label>Fotos (opcional — até 5, máx. 20 MB cada)</label><input type="file" accept="image/*" multiple data-fotos><div class="fotos"></div>
@@ -114,8 +114,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <label>O que aconteceu agora? *</label><textarea placeholder="Digite sua anotação aqui..."></textarea>
 <label>Fotos (opcional — até 5, máx. 20 MB cada)</label><input type="file" accept="image/*" multiple data-fotos><div class="fotos"></div>
 <button class="principal" type="button">Salvar anotação</button></div>
-<div id="previaCoal" class="oculto"><label>Buscar na prévia</label><input placeholder="Buscar na prévia...">
-<div class="vazio">Nenhum registro</div></div>
+<div id="previaCoal" class="oculto"><label>Buscar na prévia</label><input id="buscaPrevia" placeholder="Buscar na prévia..."><div id="listaVisitas"></div></div>
 <div class="grade"><button type="button">Planilha COAL (.xlsx)</button><button type="button">Copiar compilado</button>
 <button type="button">Baixar .txt</button><button type="button">Backup (.json)</button></div>
 <details><summary>Segurança dos dados</summary>
@@ -136,8 +135,8 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <div class="card"><button class="principal" type="button" style="margin-top:0">Nova notificação</button>
 <label>Loja / Lojista *</label><input id="notifLoja" placeholder="Nome da loja"><button class="sec" type="button" id="lojaRepetida" style="width:100%;margin-top:8px">Loja repetiu</button><div class="linhaInfo" id="repetidaInfo"></div>
 <label>Número da notificação</label><div class="seg" data-seg id="segNumero"><button class="ativo">1ª</button><button>2ª</button><button>3ª</button></div>
-<div class="dupla"><div><label>Data da ocorrência</label><input type="date" class="hoje"></div>
-<div><label>Data da notificação</label><input type="date" class="hoje"></div></div>
+<div class="dupla"><div><label>Data da ocorrência</label><input type="date" class="hoje" id="notifDataOcorrencia"></div>
+<div><label>Data da notificação</label><input type="date" class="hoje" id="notifData"></div></div>
 <label>Motivo</label><input id="campoMotivo" value="ao descarte irregular de resíduos" autocomplete="off">
 <div id="listaMotivos"><button type="button">ao descarte irregular de resíduos</button><button type="button">ao descarte de papelão sem desmontar as caixas</button><button type="button">ao descarte fora do contêiner</button><button type="button">ao descarte no corredor técnico</button><button type="button">à mistura de orgânico com reciclável</button><button type="button">ao descarte de orgânico fora da bombona</button><button type="button">ao descarte de vidro sem proteção</button><button type="button">ao descarte de isopor no chão da galeria</button><button type="button">ao acúmulo de resíduos na porta da loja</button><button type="button">ao descarte em horário fora do permitido</button></div>
 <label>Fotos (2 ou 3) *</label><input type="file" accept="image/*" multiple data-fotos><div class="fotos"></div>
@@ -153,7 +152,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <label>Observação (opcional, entra após o motivo)</label><textarea id="notifObs"></textarea></details>
 <button class="principal" type="button" id="salvarNotif">Baixar Word (.docx)</button>
 <div class="grade"><button type="button" id="compartilharNotif">Compartilhar</button><button type="button" id="previaNotif">Prévia</button></div><div id="previaDocumento" class="oculto" style="border:1px solid #cfe0ec;border-radius:14px;padding:16px;margin-top:12px;background:#fff;color:#123;white-space:pre-wrap;line-height:1.5"></div>
-<details><summary>Geradas neste aparelho</summary><div class="vazio">Nenhuma notificação gerada</div></details>
+<details open><summary>Geradas neste aparelho</summary><div id="listaNotifs"></div></details>
 </div><section class="card"><h3>Voltar na loja</h3><div id="reverificacoes"></div></section>
 </section>
 
@@ -180,19 +179,19 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <div class="grade"><button type="button">Baixar cópia</button><button type="button">Restaurar Backup</button></div></details></div>
 <div class="card"><h3>Novo lançamento</h3>
 <span class="oculto"><label>Shopping *</label><input value="Shopping Vila Velha"></span>
-<label>N° MTR *</label><input placeholder="Ex.: 2111314799" inputmode="numeric">
-<div class="dupla"><div><label>Data da coleta *</label><input type="date"></div>
-<div><label>Data de emissão do MTR *</label><input type="date"></div></div>
+<label>N° MTR *</label><input id="pesMtr" placeholder="Ex.: 2111314799" inputmode="numeric">
+<div class="dupla"><div><label>Data da coleta *</label><input type="date" id="pesColeta"></div>
+<div><label>Data de emissão do MTR *</label><input type="date" id="pesEmissao"></div></div>
 <h3 style="margin-top:16px">Itens / Resíduos do Manifesto</h3>
 <div id="itens"></div>
 <button class="sec" type="button" id="addItem" style="width:100%;margin-top:8px">+ Adicionar item/linha</button>
 <label>Evidências Fotográficas (opcional — até 5 fotos por lançamento)</label>
 <input type="file" accept="image/*" multiple data-fotos><div class="fotos"></div>
-<button class="principal" type="button">Salvar lançamento</button></div>
+<button class="principal" type="button" id="salvarPesagem">Salvar lançamento</button><div class="linhaInfo" id="pesInfo"></div></div>
 <div class="card"><h3>Lançamentos salvos</h3>
-<input placeholder="Filtrar MTR, shopping ou resíduo...">
-<div class="seg" data-seg style="margin-top:10px"><button class="ativo">Todos</button><button>Pendentes</button></div>
-<div class="vazio">Nenhum lançamento</div>
+<input id="filtroPesagens" placeholder="Filtrar MTR, shopping ou resíduo...">
+<div class="seg" data-seg id="segPesagens" style="margin-top:10px"><button class="ativo">Todos</button><button>Pendentes</button></div>
+<div id="listaPesagens"></div>
 <details><summary>Dúvidas MTR (SINIR) e Classificação IBAMA</summary>
 <input placeholder="Buscar dúvida ou código..." style="margin-top:8px"></details></div>
 </section>
@@ -2997,4 +2996,404 @@ document.addEventListener('click',function(e){
   if(e.target.closest('[data-ir]')||e.target.closest('#rodVoltar'))atualizaDatas();
 },true);
 })();
+</script>
+<style>
+.acoesRegistro{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.acoesRegistro button{flex:1;min-height:40px;padding:8px 12px;border:1px solid #b9d2e2;border-radius:12px;background:#fff;color:#1D5F81;font-weight:700}
+.acoesRegistro button.apagar{color:#b3261e;border-color:#e3b3b0}
+.editandoInfo{margin-top:8px;color:#1D5F81;font-weight:700;font-size:14px}
+</style>
+<script>
+// ===== Editar / apagar registros + histórico só no backup =====
+// Regra: histórico de edições/exclusões fica em chave própria e entra
+// SOMENTE no backup JSON. Nunca em planilha nem em documento gerado.
+(function(){
+const LS_HIST='kit12_historico_edicoes', LS_ANOT='kit12_anotacoes', LS_PES='kit12_pesagens';
+const ler=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const gravar=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const clone=v=>v==null?null:JSON.parse(JSON.stringify(v));
+const novoId=()=> 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let historico=ler(LS_HIST,[]); if(!Array.isArray(historico))historico=[];
+function registrarHistorico(tipo,acao,registroId,antes,depois){
+  historico.push({id:novoId(),quando:new Date().toISOString(),tipo:tipo,acao:acao,registroId:registroId||null,antes:clone(antes),depois:clone(depois)});
+  gravar(LS_HIST,historico);
+}
+window.__kitHistoricoEdicoes=()=>clone(historico);
+// ids estáveis nos registros antigos (sem gerar histórico)
+let migrou=false;
+(dados.visitas||[]).forEach(v=>{if(!v.id){v.id=novoId();migrou=true}});
+(dados.notifs||[]).forEach(n=>{if(!n.id){n.id=novoId();migrou=true}});
+if(migrou)salvar();
+let anotacoes=ler(LS_ANOT,[]); if(!Array.isArray(anotacoes))anotacoes=[];
+anotacoes.forEach(a=>{if(!a.id)a.id=novoId()}); gravar(LS_ANOT,anotacoes);
+let pesagens=ler(LS_PES,[]); if(!Array.isArray(pesagens))pesagens=[];
+pesagens.forEach(x=>{if(!x.id)x.id=novoId()}); gravar(LS_PES,pesagens);
+
+const editando={visita:null,notif:null,anotacao:null,pesagem:null};
+function acoes(tipo,id){
+  return '<div class="acoesRegistro"><button type="button" data-editar="'+tipo+':'+id+'">Editar</button>'+
+         '<button type="button" class="apagar" data-apagar="'+tipo+':'+id+'">Apagar</button></div>';
+}
+function irPara(i){const b=document.querySelector('[data-ir="'+i+'"]');if(b)b.click()}
+function rolar(el){try{el&&el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+
+// ---------- Visitas COAL ----------
+function capturaVisita(){
+  const pessoas=[...document.querySelectorAll('#pessoas .pessoa')].map(d=>{
+    const ins=d.querySelectorAll('input,select');
+    return {nome:ins[0]?ins[0].value.trim():'',cargo:ins[1]?ins[1].value:'',vezes:ins[2]?ins[2].value:''};
+  }).filter(p=>p.nome);
+  return {loja:$('#coalLoja').value.trim(),data:$('#coalData').value||hojeISO,pessoas:pessoas,
+    separa:$('#qSepara').value,papelao:$('#qPapelao').value,onde:$('#qOnde').value,
+    coletorOrganico:$('#qColetorOrganico').value,especiais:$('#qEspeciais').value,
+    equipe:$('#qEquipe').value,dificuldade:$('#qDificuldade').value,status:$('#qStatus').value,
+    observado:$('#observado').value,orientacoes:$('#qOrientacoes').value,
+    combinado:$('#qCombinado').value,prazo:$('#qPrazo').value};
+}
+function preencheVisita(v){
+  irPara(1);
+  const sub=document.querySelector('[data-sub="coalForm"]'); if(sub)sub.click();
+  $('#coalLoja').value=v.loja||'';
+  const dc=$('#coalData'); dc.classList.remove('hoje'); dc.value=v.data||hojeISO;
+  const box=$('#pessoas'); box.innerHTML='';
+  const ps=(v.pessoas&&v.pessoas.length)?v.pessoas:[{}];
+  ps.forEach(p=>{pessoa();const d=box.lastElementChild;const ins=d.querySelectorAll('input,select');
+    if(ins[0])ins[0].value=p.nome||''; if(ins[1]&&p.cargo)ins[1].value=p.cargo; if(ins[2])ins[2].value=p.vezes||1;});
+  const set=(id,val)=>{const e=$(id);if(e&&val!=null)e.value=val};
+  set('#qSepara',v.separa);set('#qPapelao',v.papelao);set('#qOnde',v.onde);
+  set('#qColetorOrganico',v.coletorOrganico);set('#qEspeciais',v.especiais);
+  set('#qEquipe',v.equipe);set('#qDificuldade',v.dificuldade);set('#qStatus',v.status);
+  set('#observado',v.observado||'');set('#qOrientacoes',v.orientacoes||'');
+  set('#qCombinado',v.combinado||'');set('#qPrazo',v.prazo||'');
+  $('#salvarCoal').textContent='Salvar edição da visita';
+  rolar($('#coalLoja'));
+}
+function renderVisitas(){
+  const box=$('#listaVisitas'); if(!box)return;
+  const q=($('#buscaPrevia')?$('#buscaPrevia').value:'').trim().toLowerCase();
+  const vs=dados.visitas.filter(v=>!q||(v.loja||'').toLowerCase().includes(q));
+  box.innerHTML=vs.length?vs.map(v=>'<div class="registro"><b>'+esc(v.loja)+'</b> — '+esc(fmt(v.data))+
+    (v.status?' <span class="badge">'+esc(v.status)+'</span>':'')+
+    (v.observado?'<br><span class="mini">'+esc(v.observado)+'</span>':'')+acoes('visita',v.id)+'</div>').join('')
+    :'<div class="vazio">Nenhum registro</div>';
+}
+const buscaPrevia=$('#buscaPrevia'); if(buscaPrevia)buscaPrevia.addEventListener('input',renderVisitas);
+
+let salvandoLocal=false;
+$('#salvarCoal').onclick=()=>{
+  if(salvandoLocal)return;
+  const novo=capturaVisita();
+  if(!novo.loja)return alert('Informe a loja.');
+  salvandoLocal=true; travarSalvar(true);
+  try{
+    if(editando.visita){
+      const i=dados.visitas.findIndex(v=>v.id===editando.visita);
+      if(i>=0){const antes=clone(dados.visitas[i]);
+        dados.visitas[i]=Object.assign({},dados.visitas[i],novo,{id:editando.visita});
+        registrarHistorico('visita-coal','edicao',editando.visita,antes,dados.visitas[i]);}
+      editando.visita=null; $('#salvarCoal').textContent='Salvar registro COAL';
+      $('#coalData').classList.add('hoje');
+      alert('Visita atualizada: '+novo.loja);
+    }else{
+      const ex=dados.visitas.find(v=>(v.loja||'').trim().toLowerCase()===novo.loja.toLowerCase()&&v.data===novo.data);
+      if(ex){const antes=clone(ex);Object.assign(ex,novo,{id:ex.id});
+        registrarHistorico('visita-coal','edicao',ex.id,antes,ex);}
+      else dados.visitas.push(Object.assign({id:novoId()},novo));
+      alert('Visita salva: '+novo.loja);
+    }
+    salvar(); contador(); renderVisitas();
+  }finally{salvandoLocal=false;setTimeout(()=>travarSalvar(false),400)}
+};
+
+// ---------- Notificações ----------
+function capturaNotif(){
+  const d=dadosNotif();
+  d.data=$('#notifData').value||d.data;
+  d.dataOcorrencia=$('#notifDataOcorrencia').value||d.data;
+  return d;
+}
+function preencheNotif(n){
+  irPara(2);
+  $('#notifLoja').value=n.loja||'';
+  [...$('#segNumero').children].forEach((b,i)=>b.classList.toggle('ativo',i===(n.numero||1)-1));
+  $('#campoMotivo').value=n.motivo||'';
+  const dn=$('#notifData'),doc=$('#notifDataOcorrencia');
+  dn.classList.remove('hoje'); doc.classList.remove('hoje');
+  dn.value=n.data||hojeISO; doc.value=n.dataOcorrencia||n.data||hojeISO;
+  const set=(id,val)=>{const e=$(id);if(e)e.value=val||''};
+  set('#notifPrazo',n.prazo); set('#notifTitulo',n.titulo||'DESCARTE IRREGULAR');
+  set('#notifAssina',n.assina); set('#notifCargo',n.cargo); set('#notifObs',n.obs);
+  rolar($('#notifLoja'));
+}
+function registrarNotifEditavel(d){
+  const chave=n=>[(n.loja||'').trim().toLowerCase(),n.numero,n.data,(n.motivo||'').trim().toLowerCase()].join('|');
+  if(editando.notif){
+    const i=dados.notifs.findIndex(n=>n.id===editando.notif);
+    if(i>=0){const antes=clone(dados.notifs[i]);
+      dados.notifs[i]=Object.assign({},dados.notifs[i],d,{id:editando.notif});
+      registrarHistorico('notificacao','edicao',editando.notif,antes,dados.notifs[i]);}
+    editando.notif=null;
+    $('#notifData').classList.add('hoje'); $('#notifDataOcorrencia').classList.add('hoje');
+  }else{
+    const ex=dados.notifs.find(n=>chave(n)===chave(d));
+    if(ex){const antes=clone(ex);Object.assign(ex,d,{id:ex.id,rev7:ex.rev7,rev14:ex.rev14});
+      registrarHistorico('notificacao','edicao',ex.id,antes,ex);}
+    else dados.notifs.push(Object.assign({id:novoId(),rev7:false,rev14:false},d));
+  }
+  salvar(); renderNotifs(); reverificacoes();
+}
+async function entregarEditavel(){
+  if(salvandoLocal)return;
+  const d=capturaNotif();
+  if(!d.loja)return alert('Informe a loja.');
+  salvandoLocal=true; travarSalvar(true);
+  try{registrarNotifEditavel(d);
+    const blob=await gerarDocxNotif(d);
+    const nome=(d.numero+'ª NOTIFICAÇÃO - '+d.loja+' - '+d.titulo+'.docx').replace(/[\\/:*?"<>|]/g,'-');
+    await baixar(blob,nome);
+  }catch(e){alert('Não consegui gerar o Word: '+(e&&e.message||e))}
+  finally{setTimeout(()=>{salvandoLocal=false;travarSalvar(false)},400)}
+}
+$('#salvarNotif').onclick=entregarEditavel;
+const bc=$('#compartilharNotif'); if(bc)bc.onclick=entregarEditavel;
+function renderNotifs(){
+  const box=$('#listaNotifs'); if(!box)return;
+  box.innerHTML=dados.notifs.length?dados.notifs.map(n=>'<div class="registro"><b>'+esc(n.loja)+'</b> '+
+    '<span class="badge">'+esc(n.numero)+'ª</span> — '+esc(fmt(n.data))+
+    '<br><span class="mini">'+esc(n.motivo)+'</span>'+acoes('notificacao',n.id)+'</div>').join('')
+    :'<div class="vazio">Nenhuma notificação gerada</div>';
+}
+
+// Voltar na loja: Feito / Editar (reabre a notificação) / Apagar (só este lembrete)
+reverificacoes=function(){
+  const box=$('#reverificacoes'); const itens=[]; const vistos=new Set();
+  dados.notifs.forEach(n=>{[7,14].forEach(p=>{if(n['rev'+p])return;
+    const k=[(n.loja||'').toLowerCase(),n.numero,n.data,p].join('|'); if(vistos.has(k))return; vistos.add(k);
+    const venc=new Date(n.data+'T12:00'); venc.setDate(venc.getDate()+p); itens.push({n:n,p:p,venc:venc});});});
+  if(!itens.length){box.innerHTML='<div class="vazio">Nenhuma reverificação pendente</div>';return}
+  box.innerHTML=itens.sort((a,b)=>a.venc-b.venc).map(x=>{
+    const vencida=x.venc<new Date(hojeISO+'T12:00');
+    return '<div class="registro"><b>'+esc(x.n.loja)+'</b> <span class="badge">'+esc(x.n.numero)+'ª</span> reverificar em '+x.p+' dias — '+
+      '<span class="'+(vencida?'vencida':'')+'">'+(vencida?'vencida em ':'')+x.venc.toLocaleDateString('pt-BR')+'</span>'+
+      '<div class="acoesRegistro"><button type="button" data-rev-feito="'+x.n.id+':'+x.p+'">Feito</button>'+
+      '<button type="button" data-editar="notificacao:'+x.n.id+'">Editar</button>'+
+      '<button type="button" class="apagar" data-rev-apagar="'+x.n.id+':'+x.p+'">Apagar</button></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-rev-feito]').forEach(b=>b.onclick=()=>{
+    const [id,p]=b.dataset.revFeito.split(':'); const n=dados.notifs.find(x=>x.id===id);
+    if(n){n['rev'+p]=true;salvar();reverificacoes();}});
+  box.querySelectorAll('[data-rev-apagar]').forEach(b=>b.onclick=()=>{
+    const [id,p]=b.dataset.revApagar.split(':'); const n=dados.notifs.find(x=>x.id===id); if(!n)return;
+    if(!confirm('Apagar este lembrete de voltar na loja ('+n.loja+', '+p+' dias)? A notificação continua salva.'))return;
+    const antes=clone(n); n['rev'+p]=true;
+    registrarHistorico('voltar-na-loja','exclusao',id,{loja:n.loja,numero:n.numero,data:n.data,prazoDias:Number(p),antes:antes},
+      {loja:n.loja,numero:n.numero,data:n.data,prazoDias:Number(p),removido:true});
+    salvar(); reverificacoes();});
+};
+
+// ---------- Anotações rápidas ----------
+function renderAnotacoes(){
+  const box=$('#listaAnotacoes'); if(!box)return;
+  box.innerHTML=anotacoes.length?anotacoes.slice().reverse().map(a=>'<div class="registro"><b>'+esc(a.area)+'</b> '+
+    '<span class="mini">'+esc(new Date(a.data).toLocaleString('pt-BR'))+'</span><br>'+esc(a.texto)+acoes('anotacao',a.id)+'</div>').join('')
+    :'<div class="vazio">Nenhuma anotação</div>';
+}
+$('#salvarAnotacao').onclick=()=>{
+  const t=$('#anotTexto').value.trim(); if(!t)return;
+  const novo={area:$('#anotArea').value,texto:t};
+  if(editando.anotacao){
+    const i=anotacoes.findIndex(a=>a.id===editando.anotacao);
+    if(i>=0){const antes=clone(anotacoes[i]);
+      anotacoes[i]=Object.assign({},anotacoes[i],novo);
+      registrarHistorico('anotacao-rapida','edicao',editando.anotacao,antes,anotacoes[i]);}
+    editando.anotacao=null; $('#salvarAnotacao').textContent='Salvar anotação';
+    $('#anotInfo').textContent='Anotação atualizada.';
+  }else{
+    anotacoes.push(Object.assign({id:novoId(),data:new Date().toISOString()},novo));
+    $('#anotInfo').textContent='Anotação salva.';
+  }
+  gravar(LS_ANOT,anotacoes); $('#anotTexto').value=''; renderAnotacoes();
+};
+
+// ---------- Pesagens ----------
+function capturaPesagem(){
+  const itens=[...document.querySelectorAll('#itens .pessoa')].map(d=>{
+    const ins=d.querySelectorAll('input');
+    return {tipo:ins[0]?ins[0].value.trim():'',pesoEmissao:ins[1]?ins[1].value:'',
+      quantidade:ins[2]?ins[2].value:'',pesoRecebimento:ins[3]?ins[3].value:'',
+      equipamento:ins[4]?ins[4].value:'',obs:ins[5]?ins[5].value:''};
+  }).filter(x=>x.tipo||x.pesoEmissao);
+  return {mtr:$('#pesMtr').value.trim(),coleta:$('#pesColeta').value,emissao:$('#pesEmissao').value,itens:itens};
+}
+function preenchePesagem(x){
+  irPara(3);
+  $('#pesMtr').value=x.mtr||''; $('#pesColeta').value=x.coleta||''; $('#pesEmissao').value=x.emissao||'';
+  const box=$('#itens'); box.innerHTML='';
+  const its=(x.itens&&x.itens.length)?x.itens:[{}];
+  its.forEach(it=>{item();const d=box.lastElementChild;const ins=d.querySelectorAll('input');
+    const vals=[it.tipo,it.pesoEmissao,it.quantidade,it.pesoRecebimento,it.equipamento,it.obs];
+    vals.forEach((v,i)=>{if(ins[i])ins[i].value=v||''});});
+  $('#salvarPesagem').textContent='Salvar edição do lançamento';
+  rolar($('#pesMtr'));
+}
+function renderPesagens(){
+  const box=$('#listaPesagens'); if(!box)return;
+  const q=($('#filtroPesagens')?$('#filtroPesagens').value:'').trim().toLowerCase();
+  const seg=$('#segPesagens'); const pendentes=seg&&seg.children[1]&&seg.children[1].classList.contains('ativo');
+  const lista=pesagens.filter(x=>{
+    const txt=(x.mtr+' '+(x.itens||[]).map(i=>i.tipo).join(' ')).toLowerCase();
+    if(q&&!txt.includes(q))return false;
+    if(pendentes&&!(x.itens||[]).some(i=>!i.pesoRecebimento))return false;
+    return true;});
+  box.innerHTML=lista.length?lista.map(x=>{
+    const kg=(x.itens||[]).reduce((a,i)=>a+(parseFloat(String(i.pesoEmissao).replace(',','.'))||0),0);
+    return '<div class="registro"><b>MTR '+esc(x.mtr)+'</b> — coleta '+esc(x.coleta?fmt(x.coleta):'—')+
+      '<br><span class="mini">'+esc((x.itens||[]).map(i=>i.tipo).filter(Boolean).join(', '))+
+      (kg?' · '+kg.toLocaleString('pt-BR')+' kg':'')+'</span>'+acoes('pesagem',x.id)+'</div>';}).join('')
+    :'<div class="vazio">Nenhum lançamento</div>';
+}
+const filtroP=$('#filtroPesagens'); if(filtroP)filtroP.addEventListener('input',renderPesagens);
+const segP=$('#segPesagens'); if(segP)segP.addEventListener('click',()=>setTimeout(renderPesagens,0));
+$('#salvarPesagem').onclick=()=>{
+  const novo=capturaPesagem();
+  if(!novo.mtr)return alert('Informe o N° MTR.');
+  if(editando.pesagem){
+    const i=pesagens.findIndex(x=>x.id===editando.pesagem);
+    if(i>=0){const antes=clone(pesagens[i]);
+      pesagens[i]=Object.assign({},pesagens[i],novo,{id:editando.pesagem,atualizadoEm:new Date().toISOString()});
+      registrarHistorico('pesagem','edicao',editando.pesagem,antes,pesagens[i]);}
+    editando.pesagem=null; $('#salvarPesagem').textContent='Salvar lançamento';
+    $('#pesInfo').textContent='Lançamento atualizado.';
+  }else{
+    pesagens.push(Object.assign({id:novoId(),criadoEm:new Date().toISOString()},novo));
+    $('#pesInfo').textContent='Lançamento salvo.';
+  }
+  gravar(LS_PES,pesagens); renderPesagens();
+};
+
+// ---------- Contatos (edição inline já existe; apagar confirma + histórico) ----------
+function contatosAtuais(){return ler('kitContatosUteis',[])}
+function ligarContatos(){
+  document.querySelectorAll('#editorContatos .contatoLinha').forEach((linha,i)=>{
+    const ins=linha.querySelectorAll('input'), x=linha.querySelector('button');
+    ins.forEach(inp=>{
+      if(inp.dataset.histLigado)return; inp.dataset.histLigado='1';
+      inp.addEventListener('focus',()=>{inp.dataset.antes=inp.value});
+      inp.addEventListener('change',()=>{
+        const antes=inp.dataset.antes; if(antes==null||antes===inp.value)return;
+        const cs=contatosAtuais();
+        registrarHistorico('contato','edicao',null,
+          {indice:i,campo:ins[0]===inp?'nome':'valor',valor:antes,contato:cs[i]?Object.assign({},cs[i],{[ins[0]===inp?'nome':'valor']:antes}):null},
+          {indice:i,campo:ins[0]===inp?'nome':'valor',valor:inp.value,contato:cs[i]||null});
+      });
+    });
+    if(x&&!x.dataset.histLigado){x.dataset.histLigado='1';
+      x.onclick=()=>{
+        const cs=contatosAtuais(); const c=cs[i];
+        if(!confirm('Apagar o contato'+(c&&c.nome?' "'+c.nome+'"':'')+'?'))return;
+        registrarHistorico('contato','exclusao',null,c||null,null);
+        cs.splice(i,1); gravar('kitContatosUteis',cs);
+        try{location.reload()}catch(e){}
+      };}
+  });
+}
+new MutationObserver(ligarContatos).observe(document.getElementById('editorContatos'),{childList:true,subtree:true});
+ligarContatos();
+const linkEl2=document.getElementById('linkContatos');
+if(linkEl2){let antesLink=linkEl2.value;
+  linkEl2.addEventListener('focus',()=>{antesLink=linkEl2.value});
+  linkEl2.addEventListener('change',()=>{if(antesLink!==linkEl2.value)
+    registrarHistorico('contato','edicao',null,{campo:'linkContatos',valor:antesLink},{campo:'linkContatos',valor:linkEl2.value});});
+}
+
+// ---------- Editar / apagar (delegação) ----------
+document.addEventListener('click',e=>{
+  const ed=e.target.closest('[data-editar]'), ap=e.target.closest('[data-apagar]');
+  if(ed){
+    const [tipo,id]=ed.dataset.editar.split(':');
+    if(tipo==='visita'){const v=dados.visitas.find(x=>x.id===id);if(v){editando.visita=id;preencheVisita(v)}}
+    else if(tipo==='notificacao'){const n=dados.notifs.find(x=>x.id===id);if(n){editando.notif=id;preencheNotif(n)}}
+    else if(tipo==='anotacao'){const a=anotacoes.find(x=>x.id===id);if(a){editando.anotacao=id;
+      $('#anotacaoRapida').classList.remove('oculto');$('#anotArea').value=a.area;$('#anotTexto').value=a.texto;
+      $('#salvarAnotacao').textContent='Salvar edição da anotação';rolar($('#anotTexto'));}}
+    else if(tipo==='pesagem'){const x=pesagens.find(y=>y.id===id);if(x){editando.pesagem=id;preenchePesagem(x)}}
+    return;
+  }
+  if(ap){
+    const [tipo,id]=ap.dataset.apagar.split(':');
+    if(tipo==='visita'){const i=dados.visitas.findIndex(x=>x.id===id);if(i<0)return;
+      if(!confirm('Apagar a visita de '+dados.visitas[i].loja+' ('+fmt(dados.visitas[i].data)+')?'))return;
+      registrarHistorico('visita-coal','exclusao',id,dados.visitas[i],null);
+      dados.visitas.splice(i,1);salvar();contador();renderVisitas();}
+    else if(tipo==='notificacao'){const i=dados.notifs.findIndex(x=>x.id===id);if(i<0)return;
+      if(!confirm('Apagar a notificação '+dados.notifs[i].numero+'ª de '+dados.notifs[i].loja+'?'))return;
+      registrarHistorico('notificacao','exclusao',id,dados.notifs[i],null);
+      dados.notifs.splice(i,1);salvar();renderNotifs();reverificacoes();}
+    else if(tipo==='anotacao'){const i=anotacoes.findIndex(x=>x.id===id);if(i<0)return;
+      if(!confirm('Apagar esta anotação?'))return;
+      registrarHistorico('anotacao-rapida','exclusao',id,anotacoes[i],null);
+      anotacoes.splice(i,1);gravar(LS_ANOT,anotacoes);renderAnotacoes();}
+    else if(tipo==='pesagem'){const i=pesagens.findIndex(x=>x.id===id);if(i<0)return;
+      if(!confirm('Apagar o lançamento do MTR '+pesagens[i].mtr+'?'))return;
+      registrarHistorico('pesagem','exclusao',id,pesagens[i],null);
+      pesagens.splice(i,1);gravar(LS_PES,pesagens);renderPesagens();}
+  }
+});
+
+// ---------- Backup JSON (único lugar do histórico) ----------
+function montarBackup(){
+  return {app:'Kit de Campo',versao:'1.2',exportadoEm:new Date().toISOString(),
+    dados:{visitas:clone(dados.visitas),notificacoes:clone(dados.notifs),
+      anotacoes:clone(anotacoes),pesagens:clone(pesagens),
+      contatos:contatosAtuais(),linkContatos:localStorage.getItem('kitLinkContatos')||'',
+      frasesObservado:ler('kitCampoFrasesObservado',[])},
+    historicoEdicoes:clone(historico)};
+}
+window.__kitMontarBackup=montarBackup;
+async function exportarBackup(){
+  const blob=new Blob([JSON.stringify(montarBackup(),null,2)],{type:'application/json'});
+  await baixar(blob,'kit-de-campo-backup-'+hojeISO+'.json');
+}
+function mesclarPorId(atual,novos){
+  const ids=new Set(atual.map(x=>x.id)); let mudou=false;
+  (novos||[]).forEach(x=>{if(!x.id)x.id=novoId(); if(!ids.has(x.id)){atual.push(x);ids.add(x.id);mudou=true}});
+  return mudou;
+}
+function restaurarBackup(obj){
+  const d=(obj&&obj.dados)||{};
+  mesclarPorId(dados.visitas,d.visitas); mesclarPorId(dados.notifs,d.notificacoes);
+  mesclarPorId(anotacoes,d.anotacoes); mesclarPorId(pesagens,d.pesagens);
+  const cs=contatosAtuais(); const chaves=new Set(cs.map(c=>(c.nome||'')+'|'+(c.valor||'')));
+  (d.contatos||[]).forEach(c=>{const k=(c.nome||'')+'|'+(c.valor||'');if(!chaves.has(k)){cs.push(c);chaves.add(k)}});
+  gravar('kitContatosUteis',cs);
+  if(d.linkContatos&&!localStorage.getItem('kitLinkContatos'))localStorage.setItem('kitLinkContatos',d.linkContatos);
+  // histórico: une sem apagar o que já existe neste aparelho
+  const hids=new Set(historico.map(h=>h.id));
+  (obj.historicoEdicoes||[]).forEach(h=>{if(!h.id)h.id=novoId();if(!hids.has(h.id)){historico.push(h);hids.add(h.id)}});
+  historico.sort((a,b)=>String(a.quando).localeCompare(String(b.quando)));
+  gravar(LS_HIST,historico);
+  salvar(); gravar(LS_ANOT,anotacoes); gravar(LS_PES,pesagens);
+  contador(); renderVisitas(); renderNotifs(); renderAnotacoes(); renderPesagens(); reverificacoes();
+}
+window.__kitRestaurarBackup=restaurarBackup;
+const inpRestaurar=document.createElement('input'); inpRestaurar.type='file';
+inpRestaurar.accept='.json,application/json'; inpRestaurar.className='oculto';
+document.body.appendChild(inpRestaurar);
+inpRestaurar.addEventListener('change',async()=>{
+  const f=inpRestaurar.files[0]; if(!f)return;
+  try{const obj=JSON.parse(await f.text()); restaurarBackup(obj);
+    alert('Backup restaurado (mesclado, sem apagar).'); try{location.reload()}catch(e){}
+  }catch(e){alert('Arquivo de backup inválido.')}
+  inpRestaurar.value='';
+});
+document.querySelectorAll('button').forEach(b=>{
+  const t=b.textContent.trim();
+  if(/backup único|backup \(\.json\)|baixar cópia/i.test(t))b.onclick=exportarBackup;
+  else if(/restaurar/i.test(t))b.onclick=()=>inpRestaurar.click();
+});
+
+renderVisitas(); renderNotifs(); renderAnotacoes(); renderPesagens(); reverificacoes();
+})();
+
 </script></body></html>
