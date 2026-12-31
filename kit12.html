@@ -59,7 +59,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 .chip.ativo{background:var(--azul);color:#fff;border-color:var(--azul)}
 .chip .apagar{margin-left:8px;font-weight:800;opacity:.75}
 .salvarFrase{display:flex;gap:8px;margin-top:10px}.salvarFrase input{flex:1}.salvarFrase button{white-space:nowrap}
-.registro{border-top:1px solid #e3eef5;padding:10px 0}.vencida{color:#b3261e;font-weight:800}.badge{background:#dcebf4;color:var(--azul);border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700}
+.registro{border-top:1px solid #e3eef5;padding:10px 0}.paginacao{display:flex;align-items:center;gap:8px;margin-top:10px}.paginacao button{flex:1;padding:12px 6px;border:1px solid var(--borda);border-radius:12px;background:#fff;font-size:15px;font-weight:700;color:var(--azul);min-height:48px}.paginacao button:disabled{opacity:.4}.paginacao span{white-space:nowrap;font-weight:700;color:var(--azul);font-size:14px}.vencida{color:#b3261e;font-weight:800}.badge{background:#dcebf4;color:var(--azul);border-radius:999px;padding:2px 8px;font-size:13px;font-weight:700}
 .contatoBtn{display:block;text-align:center;padding:15px;margin-top:10px;border-radius:999px;background:#1D5F81;color:#fff;font-weight:700;text-decoration:none}
 .contatoLinha{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}.contatoLinha button{padding:0 14px;border:1px solid #c8dce8;border-radius:12px;background:#fff}
 #qrCanvas{display:block;margin:14px auto;max-width:240px;width:100%;height:auto;background:#fff}.grade button[id*="loquear"],.grade button[id*="Loquear"]{grid-column:1/-1}.grande{padding:22px;font-size:20px}.backupFim{display:flex;gap:8px;margin:18px 0 8px}.backupFim button{flex:1;padding:13px;border:1px solid var(--azul);border-radius:999px;background:#fff;color:var(--azul);font-weight:700}
@@ -3064,21 +3064,36 @@ function acoes(tipo,id){
   return '<div class="acoesRegistro"><button type="button" data-editar="'+tipo+':'+id+'">Editar</button>'+
          '<button type="button" class="apagar" data-apagar="'+tipo+':'+id+'">Apagar</button></div>';
 }
-// ---------- Listas longas: 5 por vez + Ver mais ----------
+// ---------- Listas longas: paginação de verdade (5 por página) ----------
+// Anterior/Próxima trocam a página; a lista nunca cresce acumulando.
 const PAGINA_LISTA=5;
-const visiveisLista={visitas:PAGINA_LISTA,notificacoes:PAGINA_LISTA,anotacoes:PAGINA_LISTA,pesagens:PAGINA_LISTA,reverificacoes:PAGINA_LISTA};
-function botaoVerMais(chave,total){
-  const mostrando=Math.min(visiveisLista[chave],total);
-  if(total<=mostrando)return '';
-  return '<button type="button" class="sec" data-ver-mais="'+chave+'" style="width:100%;margin-top:8px">Ver mais ('+mostrando+' de '+total+')</button>';
+const paginaLista={visitas:1,notificacoes:1,anotacoes:1,pesagens:1,reverificacoes:1,notasPrevia:1};
+function totalPaginasLista(total){return Math.max(1,Math.ceil(total/PAGINA_LISTA))}
+function paginaAtualLista(chave,total){
+  const atual=Math.min(Math.max(1,paginaLista[chave]||1),totalPaginasLista(total));
+  paginaLista[chave]=atual; return atual;
 }
-function resetarLista(chave){visiveisLista[chave]=PAGINA_LISTA}
+function fatiaPagina(chave,lista){
+  const atual=paginaAtualLista(chave,lista.length);
+  return lista.slice((atual-1)*PAGINA_LISTA,atual*PAGINA_LISTA);
+}
+function controlesPaginacao(chave,total){
+  if(total<=PAGINA_LISTA)return '';
+  const atual=paginaAtualLista(chave,total), totalPaginas=totalPaginasLista(total);
+  return '<div class="paginacao"><button type="button" data-pagina-anterior="'+chave+'"'+(atual<=1?' disabled':'')+'>Anterior</button>'+
+    '<span>Página '+atual+' de '+totalPaginas+'</span>'+
+    '<button type="button" data-pagina-proxima="'+chave+'"'+(atual>=totalPaginas?' disabled':'')+'>Próxima</button></div>';
+}
+function resetarLista(chave){paginaLista[chave]=1}
+window.__kitFatiaPagina=fatiaPagina; window.__kitControlesPaginacao=controlesPaginacao; window.__kitResetarLista=resetarLista;
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-ver-mais]'); if(!b)return;
-  const chave=b.dataset.verMais;
-  if(!(chave in visiveisLista))return;
-  visiveisLista[chave]+=PAGINA_LISTA;
-  ({visitas:renderVisitas,notificacoes:renderNotifs,anotacoes:renderAnotacoes,pesagens:renderPesagens,reverificacoes:()=>reverificacoes()}[chave])();
+  const ant=e.target.closest('[data-pagina-anterior]');
+  const prox=e.target.closest('[data-pagina-proxima]');
+  const b=ant||prox; if(!b||b.disabled)return;
+  const chave=ant?ant.dataset.paginaAnterior:prox.dataset.paginaProxima;
+  if(!(chave in paginaLista))return;
+  paginaLista[chave]=Math.max(1,(paginaLista[chave]||1)+(prox?1:-1));
+  ({visitas:renderVisitas,notificacoes:renderNotifs,anotacoes:renderAnotacoes,pesagens:renderPesagens,reverificacoes:()=>reverificacoes(),notasPrevia:()=>{if(window.__kitRenderPrevia)window.__kitRenderPrevia()}}[chave])();
 });
 function irPara(i){const b=document.querySelector('[data-ir="'+i+'"]');if(b)b.click()}
 function rolar(el){try{el&&el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
@@ -3118,9 +3133,9 @@ function renderVisitas(){
   const box=$('#listaVisitas'); if(!box)return;
   const q=($('#buscaPrevia')?$('#buscaPrevia').value:'').trim().toLowerCase();
   const vs=dados.visitas.filter(v=>!q||(v.loja||'').toLowerCase().includes(q));
-  box.innerHTML=vs.length?vs.slice(0,visiveisLista.visitas).map(v=>'<div class="registro"><b>'+esc(v.loja)+'</b> — '+esc(fmt(v.data))+
+  box.innerHTML=vs.length?fatiaPagina('visitas',vs).map(v=>'<div class="registro"><b>'+esc(v.loja)+'</b> — '+esc(fmt(v.data))+
     (v.status?' <span class="badge">'+esc(v.status)+'</span>':'')+
-    (v.observado?'<br><span class="mini">'+esc(v.observado)+'</span>':'')+acoes('visita',v.id)+'</div>').join('')+botaoVerMais('visitas',vs.length)
+    (v.observado?'<br><span class="mini">'+esc(v.observado)+'</span>':'')+acoes('visita',v.id)+'</div>').join('')+controlesPaginacao('visitas',vs.length)
     :'<div class="vazio">Nenhum registro</div>';
 }
 const buscaPrevia=$('#buscaPrevia'); if(buscaPrevia)buscaPrevia.addEventListener('input',()=>{resetarLista('visitas');renderVisitas()});
@@ -3208,9 +3223,9 @@ $('#salvarNotif').onclick=entregarEditavel;
 const bc=$('#compartilharNotif'); if(bc)bc.onclick=entregarEditavel;
 function renderNotifs(){
   const box=$('#listaNotifs'); if(!box)return;
-  box.innerHTML=dados.notifs.length?dados.notifs.slice(0,visiveisLista.notificacoes).map(n=>'<div class="registro"><b>'+esc(n.loja)+'</b> '+
+  box.innerHTML=dados.notifs.length?fatiaPagina('notificacoes',dados.notifs).map(n=>'<div class="registro"><b>'+esc(n.loja)+'</b> '+
     '<span class="badge">'+esc(n.numero)+'ª</span> — '+esc(fmt(n.data))+
-    '<br><span class="mini">'+esc(n.motivo)+'</span>'+acoes('notificacao',n.id)+'</div>').join('')+botaoVerMais('notificacoes',dados.notifs.length)
+    '<br><span class="mini">'+esc(n.motivo)+'</span>'+acoes('notificacao',n.id)+'</div>').join('')+controlesPaginacao('notificacoes',dados.notifs.length)
     :'<div class="vazio">Nenhuma notificação gerada</div>';
 }
 
@@ -3222,14 +3237,14 @@ reverificacoes=function(){
     const venc=new Date(n.data+'T12:00'); venc.setDate(venc.getDate()+p); itens.push({n:n,p:p,venc:venc});});});
   if(!itens.length){box.innerHTML='<div class="vazio">Nenhuma reverificação pendente</div>';return}
   itens.sort((a,b)=>a.venc-b.venc);
-  box.innerHTML=itens.slice(0,visiveisLista.reverificacoes).map(x=>{
+  box.innerHTML=fatiaPagina('reverificacoes',itens).map(x=>{
     const vencida=x.venc<new Date(hojeISO+'T12:00');
     return '<div class="registro"><b>'+esc(x.n.loja)+'</b> <span class="badge">'+esc(x.n.numero)+'ª</span> reverificar em '+x.p+' dias — '+
       '<span class="'+(vencida?'vencida':'')+'">'+(vencida?'vencida em ':'')+x.venc.toLocaleDateString('pt-BR')+'</span>'+
       '<div class="acoesRegistro"><button type="button" data-rev-feito="'+x.n.id+':'+x.p+'">Feito</button>'+
       '<button type="button" data-editar="notificacao:'+x.n.id+'">Editar</button>'+
       '<button type="button" class="apagar" data-rev-apagar="'+x.n.id+':'+x.p+'">Apagar</button></div></div>';
-  }).join('')+botaoVerMais('reverificacoes',itens.length);
+  }).join('')+controlesPaginacao('reverificacoes',itens.length);
   box.querySelectorAll('[data-rev-feito]').forEach(b=>b.onclick=()=>{
     const [id,p]=b.dataset.revFeito.split(':'); const n=dados.notifs.find(x=>x.id===id);
     if(n){n['rev'+p]=true;salvar();reverificacoes();}});
@@ -3245,8 +3260,8 @@ reverificacoes=function(){
 // ---------- Anotações rápidas ----------
 function renderAnotacoes(){
   const box=$('#listaAnotacoes'); if(!box)return;
-  box.innerHTML=anotacoes.length?anotacoes.slice().reverse().slice(0,visiveisLista.anotacoes).map(a=>'<div class="registro"><b>'+esc(a.area)+'</b> '+
-    '<span class="mini">'+esc(new Date(a.data).toLocaleString('pt-BR'))+'</span><br>'+esc(a.texto)+acoes('anotacao',a.id)+'</div>').join('')+botaoVerMais('anotacoes',anotacoes.length)
+  box.innerHTML=anotacoes.length?fatiaPagina('anotacoes',anotacoes.slice().reverse()).map(a=>'<div class="registro"><b>'+esc(a.area)+'</b> '+
+    '<span class="mini">'+esc(new Date(a.data).toLocaleString('pt-BR'))+'</span><br>'+esc(a.texto)+acoes('anotacao',a.id)+'</div>').join('')+controlesPaginacao('anotacoes',anotacoes.length)
     :'<div class="vazio">Nenhuma anotação</div>';
 }
 $('#salvarAnotacao').onclick=()=>{
@@ -3297,11 +3312,11 @@ function renderPesagens(){
     if(q&&!txt.includes(q))return false;
     if(pendentes&&!(x.itens||[]).some(i=>!i.pesoRecebimento))return false;
     return true;});
-  box.innerHTML=lista.length?lista.slice(0,visiveisLista.pesagens).map(x=>{
+  box.innerHTML=lista.length?fatiaPagina('pesagens',lista).map(x=>{
     const kg=(x.itens||[]).reduce((a,i)=>a+(window.__kitParsePeso(i.pesoEmissao)||0),0);
     return '<div class="registro"><b>MTR '+esc(x.mtr||x.numero||'')+'</b>'+(x.fechado?' <span class="mini">· mês fechado</span>':'')+' — coleta '+esc((x.coleta||x.dataColeta)?fmt(x.coleta||x.dataColeta):'—')+
       '<br><span class="mini">'+esc((x.itens||[]).map(i=>i.tipo).filter(Boolean).join(', '))+
-      (kg?' · '+kg.toLocaleString('pt-BR')+' kg':'')+'</span>'+acoes('pesagem',x.id)+'</div>';}).join('')+botaoVerMais('pesagens',lista.length)
+      (kg?' · '+kg.toLocaleString('pt-BR')+' kg':'')+'</span>'+acoes('pesagem',x.id)+'</div>';}).join('')+controlesPaginacao('pesagens',lista.length)
     :'<div class="vazio">Nenhum lançamento</div>';
 }
 const filtroP=$('#filtroPesagens'); if(filtroP)filtroP.addEventListener('input',()=>{resetarLista('pesagens');renderPesagens()});
@@ -4689,7 +4704,6 @@ if(btnCopiarComp)btnCopiarComp.onclick=async()=>{const t=compiladoTexto();
   try{await navigator.clipboard.writeText(t);alert('Compilado copiado.')}catch(e){alert(t)}};
 const btnBaixarComp=document.getElementById('baixarCompilado');
 if(btnBaixarComp)btnBaixarComp.onclick=async()=>{if(typeof baixar==='function')await baixar(new Blob([compiladoTexto()],{type:'text/plain'}),'compilado-coal.txt')};
-let visiveisNotasPrevia=5;
 function renderPrevia(){
   const modulo=(document.getElementById('previaModulo')||{}).value||'todos';
   const mes=(document.getElementById('previaMes')||{}).value||'';
@@ -4703,20 +4717,20 @@ function renderPrevia(){
   if(cont)cont.textContent='Mostrando '+vs.length+' visita(s) e '+ns.length+' nota(s).';
   if(boxV&&modulo!=='todos'&&modulo!=='visitas')boxV.innerHTML='';
   if(boxN){
-    boxN.innerHTML=ns.length?ns.slice().reverse().slice(0,visiveisNotasPrevia).map(n=>'<div class="registro"><b>'+esc(n.area||'Nota')+'</b> '
+    const notasOrdenadas=ns.slice().reverse();
+    boxN.innerHTML=ns.length?window.__kitFatiaPagina('notasPrevia',notasOrdenadas).map(n=>'<div class="registro"><b>'+esc(n.area||'Nota')+'</b> '
       +'<span class="mini">'+esc(String(n.data||'').split('-').reverse().join('/'))+(n.resolvida?' · resolvida':'')+'</span><br>'+esc(n.texto)
       +'<div class="acoesRegistro"><button type="button" data-nota-resolvida="'+esc(n.id)+'">'+(n.resolvida?'Reabrir':'Marcar resolvida')+'</button></div></div>').join('')
-      +(ns.length>visiveisNotasPrevia?'<button type="button" class="sec" data-ver-mais-notas style="width:100%;margin-top:8px">Ver mais ('+Math.min(visiveisNotasPrevia,ns.length)+' de '+ns.length+')</button>':'')
+      +window.__kitControlesPaginacao('notasPrevia',ns.length)
       :(modulo==='notas'?'<div class="vazio">Nenhuma nota</div>':'');
-    const btnMaisNotas=boxN.querySelector('[data-ver-mais-notas]');
-    if(btnMaisNotas)btnMaisNotas.onclick=()=>{visiveisNotasPrevia+=5;renderPrevia()};
     boxN.querySelectorAll('[data-nota-resolvida]').forEach(b=>b.onclick=()=>{
       const n=notas(); const alvo=n.find(x=>x.id===b.dataset.notaResolvida);
       if(alvo){alvo.resolvida=!alvo.resolvida;salvarNotas(n);renderPrevia();}});
   }
 }
 ['previaModulo','previaMes','buscaPrevia'].forEach(id=>{const e=document.getElementById(id);
-  if(e)e.addEventListener('input',()=>{visiveisNotasPrevia=5;setTimeout(renderPrevia,0)})});
+  if(e)e.addEventListener('input',()=>{window.__kitResetarLista('notasPrevia');window.__kitResetarLista('visitas');setTimeout(renderPrevia,0)})});
+window.__kitRenderPrevia=renderPrevia;
 renderPrevia();
 // ---------- Categorias de pesagem ----------
 const LS_CATS='kit14_categorias_pesagem';
