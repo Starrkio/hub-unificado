@@ -293,7 +293,7 @@ function numeroAtual(){return [...$('#segNumero').children].findIndex(b=>b.class
 function dadosNotif(){const loja=$('#notifLoja').value.trim();return{shopping:(window.__kitShoppingAtual?window.__kitShoppingAtual():''),loja,numero:numeroAtual(),motivo:$('#campoMotivo').value.trim(),
 data:hojeISO,prazo:($('#notifPrazo')||{}).value||'',titulo:(($('#notifTitulo')||{}).value||'DESCARTE IRREGULAR').trim()||'DESCARTE IRREGULAR',
 assina:(($('#notifAssina')||{}).value||'').trim(),cargo:(($('#notifCargo')||{}).value||'').trim(),obs:(($('#notifObs')||{}).value||'').trim()}}
-function textoNotif(d){return [d.numero+'ª NOTIFICAÇÃO — '+d.titulo,'',d.shopping?'Shopping: '+d.shopping:'','Loja: '+d.loja,'Data: '+fmt(d.data),'',
+function textoNotif(d){return [d.numero+'ª NOTIFICAÇÃO — '+d.titulo,'',d.shopping?'Shopping: '+d.shopping:'','Loja: '+(d.loja||'').toUpperCase(),'Data: '+fmt(d.data),'',
 'Notificamos a loja acima quanto '+d.motivo+'.'+(d.obs?' '+d.obs:''),
 d.prazo?'Prazo para adequação: '+d.prazo+' dia(s).':'','',
 'Assinatura do lojista (opcional): ______________________','',
@@ -311,10 +311,12 @@ $('#salvarNotif').onclick=entregarNotif;
 const btnComp=$('#compartilharNotif');if(btnComp)btnComp.onclick=entregarNotif;
 const btnPrev=$('#previaNotif');if(btnPrev)btnPrev.onclick=()=>{const d=(window.__kitCapturaNotif?window.__kitCapturaNotif():dadosNotif());const box=$('#previaDocumento');
 if(!d.loja)return alert('Informe a loja.');
-box.textContent=textoNotif(d);
-const inp=document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]');
+box.innerHTML=textoNotif(d).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/^(Loja: .*)$/m,'<b>$1</b>');
+const inp=document.querySelectorAll('section.tela')[2].querySelector('[data-fotos]');
+const gradeFotos=document.createElement('div');gradeFotos.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px';
 [...(inp?inp.files:[])].slice(0,3).forEach(f=>{const img=document.createElement('img');img.src=URL.createObjectURL(f);
-img.style.cssText='display:block;max-width:100%;border-radius:10px;margin-top:12px';box.appendChild(img)});
+img.style.cssText='width:100%;aspect-ratio:2176/1847;object-fit:cover;border-radius:10px;display:block';gradeFotos.appendChild(img)});
+if(gradeFotos.children.length)box.appendChild(gradeFotos);
 if(assinaturaDesenhada){const img=document.createElement('img');img.src=$('#canvasAssinatura').toDataURL('image/png');
 img.style.cssText='display:block;max-width:260px;margin-top:12px';box.appendChild(img)}
 box.classList.remove('oculto');box.scrollIntoView({behavior:'smooth',block:'start'})};
@@ -376,20 +378,20 @@ return new Blob([...partes,...central,new Uint8Array(fim.buffer)],{type:'applica
 const _escXml=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 let assinaturaDesenhada=false;
 async function gerarDocxNotif(d){const enc=new TextEncoder();const imagens=[];
-const inp=document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]');
+const inp=document.querySelectorAll('section.tela')[2].querySelector('[data-fotos]');
 for(const f of [...(inp?inp.files:[])].slice(0,3)){try{const bmp=await createImageBitmap(f);
-const cv=document.createElement('canvas');const esc=Math.min(1,900/bmp.width);cv.width=Math.round(bmp.width*esc);cv.height=Math.round(bmp.height*esc);
-cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+const cv=document.createElement('canvas');const R=2176272/1847088;let cw=bmp.width,ch=Math.round(cw/R);if(ch>bmp.height){ch=bmp.height;cw=Math.round(ch*R)}cv.width=Math.min(900,cw);cv.height=Math.round(cv.width/R);
+cv.getContext('2d').drawImage(bmp,(bmp.width-cw)/2,(bmp.height-ch)/2,cw,ch,0,0,cv.width,cv.height);
 const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
 imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'jpeg',w:cv.width,h:cv.height})}catch(_){}}
 if(assinaturaDesenhada){try{const b=await new Promise(r=>$('#canvasAssinatura').toBlob(r,'image/png'));
 imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'png',w:640,h:300,assinatura:true})}catch(_){}}
-const par=t=>'<w:p><w:r><w:t xml:space="preserve">'+_escXml(t)+'</w:t></w:r></w:p>';
-const imgXml=(im,i)=>{const cx=5486400,cy=Math.round(cx*im.h/im.w);
-return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(i+1)+'" name="Imagem '+(i+1)+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img'+(i+1)+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+(i+1)+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'};
+const par=t=>'<w:p><w:r>'+(/^Loja: /.test(t)?'<w:rPr><w:b/></w:rPr>':'')+'<w:t xml:space="preserve">'+_escXml(t)+'</w:t></w:r></w:p>';
+const desenhoXml=(im,i,cx,cy)=>{return '<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(i+1)+'" name="Imagem '+(i+1)+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img'+(i+1)+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+(i+1)+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'};
 const fotos=imagens.filter(i=>!i.assinatura),ass=imagens.filter(i=>i.assinatura);
 let corpo=textoNotif(d).split('\n').map(par).join('');
-corpo+=fotos.map((im,i)=>imgXml(im,imagens.indexOf(im))).join('')+ass.map(im=>imgXml(im,imagens.indexOf(im))).join('');
+if(fotos.length)corpo+='<w:p>'+fotos.map(im=>desenhoXml(im,imagens.indexOf(im),2176272,1847088)).join('<w:r><w:t xml:space="preserve"> </w:t></w:r>')+'</w:p>';
+corpo+=ass.map(im=>'<w:p>'+desenhoXml(im,imagens.indexOf(im),3657600,Math.round(3657600*im.h/im.w))+'</w:p>').join('');
 const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+corpo+'</w:body></w:document>';
 const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+imagens.map((im,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/img'+(i+1)+'.'+im.ext+'"/>').join('')+'</Relationships>';
 const tipos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
@@ -408,7 +410,7 @@ canvas.addEventListener('pointermove',e=>{if(!desenhando)return;e.preventDefault
 ctx.strokeStyle=cor;ctx.lineWidth=largura;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ult.x,ult.y);ctx.lineTo(p.x,p.y);ctx.stroke();ult=p});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>canvas.addEventListener(ev,()=>{if(desenhando){desenhando=false;destravar()}}));return ctx}
 const cvFoto=$('#canvasFoto'),ctxFoto=desenhavel(cvFoto,'#e53935',5);let imgBase=null;
-document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]').addEventListener('change',e=>{
+document.querySelectorAll('section.tela')[2].querySelector('[data-fotos]').addEventListener('change',e=>{
 const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
 cvFoto.width=img.naturalWidth;cvFoto.height=img.naturalHeight;ctxFoto.drawImage(img,0,0);
 imgBase=img;$('#marcarFoto').classList.remove('oculto')};img.src=URL.createObjectURL(f)});
@@ -4221,12 +4223,17 @@ async function lerZip(buf){
 const escXml=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function valores(d,shopping){
   const fmtData=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
-  return {shopping:shopping,loja:d.loja||'',numero:(d.numero||1)+'ª',motivo:d.motivo||'',
+  return {shopping:shopping,loja:(d.loja||'').toUpperCase(),numero:(d.numero||1)+'ª',motivo:d.motivo||'',
     data:fmtData(d.data),dataOcorrencia:fmtData(d.dataOcorrencia||d.data),
     prazo:d.prazo?String(d.prazo):'',titulo:d.titulo||'',assina:d.assina||'',cargo:d.cargo||'',obs:d.obs||''};
 }
 function preencherMarcadores(xml,vals){
   let achou=false;
+  xml=xml.replace(/<w:r>((?:(?!<w:r>|<\/w:r>)[\s\S])*?(?:\{\{\s*loja\s*\}\}|\[LOJA\])(?:(?!<w:r>|<\/w:r>)[\s\S])*?)<\/w:r>/gi,(m,inner)=>{
+    if(/<w:b[\s/>]/.test(inner))return m;
+    if(/<w:rPr>/.test(inner))return '<w:r>'+inner.replace('<w:rPr>','<w:rPr><w:b/>')+'</w:r>';
+    return '<w:r><w:rPr><w:b/></w:rPr>'+inner+'</w:r>';
+  });
   Object.keys(vals).forEach(k=>{
     [new RegExp('\\{\\{\\s*'+k+'\\s*\\}\\}','gi'),new RegExp('\\['+k.toUpperCase()+'\\]','g')].forEach(re=>{
       if(re.test(xml)){achou=true;xml=xml.replace(re,escXml(vals[k]))}
@@ -4240,9 +4247,9 @@ async function imagensDoFormulario(){
   const inp=telas[2]?telas[2].querySelector('[data-fotos]'):null;
   for(const f of [...(inp?inp.files:[])].slice(0,3)){
     try{const bmp=await createImageBitmap(f);
-      const cv=document.createElement('canvas'),esc=Math.min(1,900/bmp.width);
-      cv.width=Math.round(bmp.width*esc);cv.height=Math.round(bmp.height*esc);
-      cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+      const cv=document.createElement('canvas'),R=2176272/1847088;let cw=bmp.width,ch=Math.round(cw/R);if(ch>bmp.height){ch=bmp.height;cw=Math.round(ch*R)}
+      cv.width=Math.min(900,cw);cv.height=Math.round(cv.width/R);
+      cv.getContext('2d').drawImage(bmp,(bmp.width-cw)/2,(bmp.height-ch)/2,cw,ch,0,0,cv.width,cv.height);
       const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
       imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'jpeg',w:cv.width,h:cv.height});
     }catch(e){}
@@ -4270,21 +4277,23 @@ async function gerarDocxComModelo(modelo,d){
   });
   let doc=dec.decode(entradas['word/document.xml']);
   const imagens=await imagensDoFormulario();
-  const par=t=>'<w:p><w:r><w:t xml:space="preserve">'+escXml(t)+'</w:t></w:r></w:p>';
+  const par=t=>'<w:p><w:r>'+(/^Loja: /.test(t)?'<w:rPr><w:b/></w:rPr>':'')+'<w:t xml:space="preserve">'+escXml(t)+'</w:t></w:r></w:p>';
   let extras='';
   if(!achou&&typeof textoNotif==='function')extras+=textoNotif(d).split('\n').map(par).join('');
   if(imagens.length){
     let rels=entradas['word/_rels/document.xml.rels']?dec.decode(entradas['word/_rels/document.xml.rels'])
       :'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
     let maior=0; rels.replace(/Id="rId(\d+)"/g,(m,n)=>{maior=Math.max(maior,+n);return m});
-    const imgXml=(im,rid)=>{const cx=5486400,cy=Math.round(cx*im.h/im.w);
-      return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+rid+'" name="Imagem '+rid+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img'+rid+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+rid+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'};
+    const desenhoXml=(im,rid,cx,cy)=>{return '<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+rid+'" name="Imagem '+rid+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img'+rid+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+rid+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'};
     imagens.forEach((im,i)=>{
       const rid=maior+1+i, nome='word/media/kit'+rid+'.'+im.ext;
+      im._rid=rid;
       entradas[nome]=im.dados;
       rels=rels.replace('</Relationships>','<Relationship Id="rId'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/kit'+rid+'.'+im.ext+'"/></Relationships>');
-      extras+=imgXml(im,rid);
     });
+    const fotosM=imagens.filter(i=>!i.assinatura),assM=imagens.filter(i=>i.assinatura);
+    if(fotosM.length)extras+='<w:p>'+fotosM.map(im=>desenhoXml(im,im._rid,2176272,1847088)).join('<w:r><w:t xml:space="preserve"> </w:t></w:r>')+'</w:p>';
+    extras+=assM.map(im=>'<w:p>'+desenhoXml(im,im._rid,3657600,Math.round(3657600*im.h/im.w))+'</w:p>').join('');
     entradas['word/_rels/document.xml.rels']=enc.encode(rels);
     let tipos=dec.decode(entradas['[Content_Types].xml']||new Uint8Array());
     ['jpeg','png'].forEach(ext=>{
@@ -4320,11 +4329,12 @@ async function gerarPdfComModelo(modelo,d){
   const escPdf=t=>t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')
     .replace(/[^\x20-\x7E]/g,c=>{const mapa={'ª':'a','º':'o','—':'-','–':'-'};return mapa[c]||c.normalize('NFD').replace(/[\u0300-\u036f]/g,'')});
   let conteudo='BT /F1 13 Tf 56 780 Td 18 TL ';
-  linhas.forEach((l,i)=>{conteudo+=(i?'T* ':'')+'('+escPdf(l)+') Tj '});
+  linhas.forEach((l,i)=>{conteudo+=(i?'T* ':'')+(/^Loja: /.test(l)?'/F2 13 Tf ':'/F1 13 Tf ')+'('+escPdf(l)+') Tj '});
   conteudo+='ET';
   const objetos=[];
   const addObj=corpo=>{const n=prox++;objetos.push({n:n,corpo:corpo});return n};
   const fontN=addObj(enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
+  const fontBN=addObj(enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
   const imagens=await imagensDoFormulario();
   const xobjs=[];
   for(const im of imagens.filter(i=>i.ext==='jpeg')){
@@ -4334,17 +4344,17 @@ async function gerarPdfComModelo(modelo,d){
     corpo.set(cab);corpo.set(im.dados,cab.length);corpo.set(fim,cab.length+im.dados.length);
     xobjs.push({n:addObj(corpo),w:im.w,h:im.h});
   }
-  let y=780-linhas.length*18-20;
-  xobjs.forEach((im,i)=>{
-    const w=420,h=Math.min(300,Math.round(w*im.h/im.w)); y-=h;
-    conteudo+=' q '+w+' 0 0 '+h+' 56 '+Math.max(40,y)+' cm /Im'+i+' Do Q'; y-=16;
+  const topo=780-linhas.length*18-20,FT=155,FH=Math.round(FT*1847088/2176272);
+  xobjs.slice(0,3).forEach((im,i)=>{
+    const x=56+i*(FT+9),yy=topo-FH;
+    conteudo+=' q '+FT+' 0 0 '+FH+' '+x+' '+Math.max(40,yy)+' cm /Im'+i+' Do Q';
   });
   const stream=enc.encode(conteudo);
   const cabC=enc.encode('<< /Length '+stream.length+' >>\nstream\n'), fimC=enc.encode('\nendstream');
   const corpoC=new Uint8Array(cabC.length+stream.length+fimC.length);
   corpoC.set(cabC);corpoC.set(stream,cabC.length);corpoC.set(fimC,cabC.length+stream.length);
   const contN=addObj(corpoC);
-  const recursos='/Font << /F1 '+fontN+' 0 R >>'+(xobjs.length?' /XObject << '+xobjs.map((im,i)=>'/Im'+i+' '+im.n+' 0 R').join(' ')+' >>':'');
+  const recursos='/Font << /F1 '+fontN+' 0 R /F2 '+fontBN+' 0 R >>'+(xobjs.length?' /XObject << '+xobjs.map((im,i)=>'/Im'+i+' '+im.n+' 0 R').join(' ')+' >>':'');
   const pageN=addObj(enc.encode('<< /Type /Page /Parent '+pagesObj+' 0 R /MediaBox [0 0 595 842] /Resources << '+recursos+' >> /Contents '+contN+' 0 R >>'));
   objetos.push({n:pagesObj,corpo:enc.encode('<< /Type /Pages /Kids ['+kids.trim()+' '+pageN+' 0 R] /Count '+(count+1)+' >>')});
   objetos.sort((a,b)=>a.n-b.n);
@@ -4396,6 +4406,7 @@ function montarArea(){
   const area=document.createElement('details');
   area.id='modeloNotifArea'; area.style.marginTop='14px';
   area.innerHTML='<summary>Modelo de notificação do shopping</summary>'+
+    '<div class="linhaInfo" style="font-weight:400">Envie o modelo <b>formatado</b> do shopping (Word ou PDF padrão), de preferência <b>vazio</b>, sem dados de loja antiga. Onde entra o preenchimento, escreva os marcadores: <b>{{loja}}</b> <b>{{numero}}</b> <b>{{motivo}}</b> <b>{{data}}</b> <b>{{dataOcorrencia}}</b> <b>{{prazo}}</b> <b>{{shopping}}</b> <b>{{titulo}}</b> <b>{{assina}}</b> <b>{{cargo}}</b> <b>{{obs}}</b>. Se mandar um já preenchido de exemplo, os dados antigos podem ficar no documento gerado.</div>'+
     '<label>Shopping</label><input id="modeloNotifShopping" value="">'+
     '<label>PDF ou Word da notificação padrão</label>'+
     '<input type="file" id="modeloNotifArquivo" accept=".pdf,.docx,.doc">'+
@@ -4828,7 +4839,7 @@ const LS_AJUSTES='kit14_notif_ajustes';
 // foto da notificação: antigo exigia 2–3 (confirma, não trava)
 document.addEventListener('click',e=>{
   const b=e.target.closest('#salvarNotif,#compartilharNotif,#rodSalvar'); if(!b)return;
-  const telaNotif=document.querySelectorAll('section.tela')[1];
+  const telaNotif=document.querySelectorAll('section.tela')[2];
   if(b.id==='rodSalvar'&&telaNotif&&telaNotif.classList.contains('oculto'))return;
   const inp=telaNotif?telaNotif.querySelector('[data-fotos]'):null;
   const n=inp?inp.files.length:0;
