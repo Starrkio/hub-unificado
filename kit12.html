@@ -159,10 +159,10 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <section class="tela"><h2>Escritório</h2><button class="principal grande" type="button" data-ir="0" style="margin:0 0 12px">Voltar</button><section class="card"><h3>Relatório semanal</h3><button class="principal" type="button" id="gerarRelatorio" style="margin-top:0">Gerar rascunho</button>
 <textarea id="rascunho" class="oculto" style="margin-top:10px;min-height:180px"></textarea>
 <div class="grade"><button type="button" id="copiarRelatorio">Copiar rascunho</button><button type="button" id="baixarRelatorio">Baixar .txt</button></div></section><div class="card"><h3>Planilhas</h3><div class="grade"><button type="button">Planilha COAL (.xlsx)</button><button type="button">Planilha de pesagens (.xlsx)</button></div></div><h2>Pesagens e MTR</h2>
-<div class="card"><h3>Colar PDF do MTR</h3>
+<div class="card"><h3>Colar PDF do MTR <span style="font-size:.72em;font-weight:600;color:#5b7a8c;background:#e8f1f6;border-radius:999px;padding:2px 8px;vertical-align:middle;white-space:nowrap">só no computador</span></h3>
 <textarea id="colarMtr" placeholder="Cole aqui o PDF do MTR (ou o texto dele)..."></textarea>
-<div class="grade"><button type="button">Colar PDF</button><button type="button">Colar texto</button>
-<button type="button">Reconhecer e preencher</button><button type="button" id="limparMtr">Limpar</button></div></div>
+<div class="grade"><button type="button" id="btnColarPdfMtr">Colar PDF</button><button type="button" id="btnColarTextoMtr">Colar texto</button>
+<button type="button" id="btnReconhecerMtr">Reconhecer e preencher</button><button type="button" id="limparMtr">Limpar</button></div><div class="linhaInfo" id="statusPdfsMtr"></div></div>
 <div class="card"><button class="principal" type="button" id="btnResumo" style="margin-top:0">Mostrar resumo e gráficos</button>
 <div id="resumo" class="oculto">
 <label>Mês de referência</label><input type="month" class="mes">
@@ -173,7 +173,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <button type="button">Remover duplicados</button><button type="button" id="ocultarResumo">Ocultar resumo</button></div></div></div>
 <div class="card"><h3>Fechamento Mensal e Exportação (.xlsx)</h3>
 <label>Mês de referência</label><input type="month" class="mes">
-<div class="grade"><button type="button">Exportar .xlsx do Mês</button><button type="button">Importar PDF do MTR</button>
+<div class="grade"><button type="button">Exportar .xlsx do Mês</button><button type="button" id="btnImportarPdfMtr">Importar PDF do MTR</button>
 <button type="button">Fechar Mês</button><button type="button">Backup (.json)</button></div>
 <details><summary>Segurança dos dados</summary>
 <div class="grade"><button type="button">Baixar cópia</button><button type="button">Restaurar Backup</button></div></details></div>
@@ -3587,6 +3587,126 @@ document.querySelectorAll('button').forEach(b=>{
   if(/^planilha coal/i.test(t))b.onclick=exportarPlanilhaCoal;
   else if(/^planilha de pesagens/i.test(t)||/^exportar \.xlsx do m/i.test(t))b.onclick=exportarPlanilhaPesagens;
 });
+})();
+</script>
+
+<script>
+// ---------- PDFs de MTR: limite de 7 por vez + duplicados recusados ----------
+// Duplicado = mesmo nome+tamanho (no lote ou já importado antes) ou
+// mesmo nº de MTR já lançado nas pesagens (ou repetido no lote).
+(function(){
+const LIMITE=7, LS_PDFS='kit13_pdfs_mtr_importados', LS_PES='kit12_pesagens';
+const ler=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const statusEl=document.getElementById('statusPdfsMtr');
+function mostrarStatus(linhas){ if(statusEl)statusEl.textContent=linhas.join(' '); }
+function extrairMtr(texto){
+  const t=String(texto||'');
+  let m=t.match(/MTR[^0-9]{0,30}(\d{10,12})/i) || t.match(/\b(21\d{8})\b/) || t.match(/\b(\d{10})\b/);
+  return m?m[1]:'';
+}
+async function mtrDoArquivo(f){
+  let m=extrairMtr(f.name);
+  if(m)return m;
+  try{ const txt=await f.text(); return extrairMtr(txt); }catch(e){ return ''; }
+}
+function mtrsLancados(){
+  const s=new Set();
+  (ler(LS_PES,[])||[]).forEach(x=>{const n=String((x&&(x.mtr||x.numero))||'').replace(/\D/g,''); if(n)s.add(n);});
+  return s;
+}
+async function processarPdfs(lista){
+  const arquivos=[...lista||[]];
+  const recusados=[], aceitos=[];
+  if(!arquivos.length){ mostrarStatus(['Nenhum PDF selecionado.']); return {aceitos,recusados}; }
+  let lote=arquivos;
+  if(arquivos.length>LIMITE){
+    lote=arquivos.slice(0,LIMITE);
+    arquivos.slice(LIMITE).forEach(f=>recusados.push({nome:f.name,motivo:'acima do limite de '+LIMITE+' PDFs por vez'}));
+  }
+  const registro=ler(LS_PDFS,[]); const reg=Array.isArray(registro)?registro:[];
+  const vistosArquivo=new Set(reg.map(r=>String(r.nome||'').toLowerCase()+'|'+r.tamanho));
+  const lancados=mtrsLancados();
+  const vistosMtr=new Set([...lancados,...reg.map(r=>String(r.mtr||'')).filter(Boolean)]);
+  for(const f of lote){
+    if(!/\.pdf$/i.test(f.name||'') && f.type!=='application/pdf'){
+      recusados.push({nome:f.name||'arquivo',motivo:'não é PDF'}); continue;
+    }
+    const chave=String(f.name||'').toLowerCase()+'|'+f.size;
+    if(vistosArquivo.has(chave)){
+      recusados.push({nome:f.name,motivo:'arquivo duplicado (mesmo nome e tamanho)'}); continue;
+    }
+    const mtr=await mtrDoArquivo(f);
+    if(mtr && lancados.has(mtr)){
+      recusados.push({nome:f.name,motivo:'MTR '+mtr+' já lançado'}); continue;
+    }
+    if(mtr && vistosMtr.has(mtr)){
+      recusados.push({nome:f.name,motivo:'MTR '+mtr+' duplicado'}); continue;
+    }
+    vistosArquivo.add(chave); if(mtr)vistosMtr.add(mtr);
+    aceitos.push({nome:f.name,tamanho:f.size,mtr:mtr,quando:new Date().toISOString()});
+  }
+  if(aceitos.length){
+    try{localStorage.setItem(LS_PDFS,JSON.stringify(reg.concat(aceitos)))}catch(e){}
+    const comMtr=aceitos.find(a=>a.mtr);
+    const campo=document.getElementById('pesMtr');
+    if(comMtr&&campo&&!campo.value.trim())campo.value=comMtr.mtr;
+  }
+  const linhas=[];
+  if(arquivos.length>LIMITE)linhas.push('Limite de '+LIMITE+' PDFs por vez: você mandou '+arquivos.length+'.');
+  linhas.push(aceitos.length+' PDF(s) aceito(s)'+(aceitos.length?': '+aceitos.map(a=>a.nome+(a.mtr?' (MTR '+a.mtr+')':'')).join(', '):'')+'.');
+  if(recusados.length)linhas.push('Recusado(s): '+recusados.map(r=>r.nome+' — '+r.motivo).join('; ')+'.');
+  mostrarStatus(linhas);
+  alert(linhas.join('\n'));
+  return {aceitos,recusados};
+}
+window.__kitProcessarPdfsMtr=processarPdfs;
+window.__kitLimitePdfsMtr=LIMITE;
+
+// Importar (seletor de arquivos, vários de uma vez)
+const inp=document.createElement('input'); inp.type='file';
+inp.accept='.pdf,application/pdf'; inp.multiple=true; inp.className='oculto';
+inp.id='inputImportarPdfMtr'; document.body.appendChild(inp);
+inp.addEventListener('change',async()=>{ await processarPdfs(inp.files); inp.value=''; });
+const btnImp=document.getElementById('btnImportarPdfMtr');
+if(btnImp)btnImp.onclick=()=>inp.click();
+
+// Colar: botão tenta a área de transferência; Ctrl+V no campo também vale
+const area=document.getElementById('colarMtr');
+if(area)area.addEventListener('paste',e=>{
+  const fs=e.clipboardData&&e.clipboardData.files;
+  if(fs&&fs.length){ e.preventDefault(); processarPdfs(fs); }
+});
+const btnColar=document.getElementById('btnColarPdfMtr');
+if(btnColar)btnColar.onclick=async()=>{
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const itens=await navigator.clipboard.read(); const fs=[];
+      for(const it of itens)for(const tipo of it.types){
+        if(tipo==='application/pdf'){ const b=await it.getType(tipo);
+          fs.push(new File([b],'MTR colado.pdf',{type:'application/pdf'})); }
+      }
+      if(fs.length)return processarPdfs(fs);
+    }
+  }catch(e){}
+  if(area){area.focus(); mostrarStatus(['Cole os PDFs aqui com Ctrl+V (máx. '+LIMITE+' por vez).']);}
+};
+const btnTexto=document.getElementById('btnColarTextoMtr');
+if(btnTexto)btnTexto.onclick=async()=>{
+  try{ const t=await navigator.clipboard.readText(); if(area&&t)area.value=t; }
+  catch(e){ if(area)area.focus(); }
+};
+// Reconhecer texto colado: preenche o nº, recusando MTR já lançado
+const btnRec=document.getElementById('btnReconhecerMtr');
+if(btnRec)btnRec.onclick=()=>{
+  const mtr=extrairMtr(area?area.value:'');
+  if(!mtr){ mostrarStatus(['Não reconheci um nº de MTR no texto colado.']); return; }
+  if(mtrsLancados().has(mtr)){
+    mostrarStatus(['Recusado: MTR '+mtr+' já lançado.']);
+    alert('Recusado: MTR '+mtr+' já lançado.'); return;
+  }
+  const campo=document.getElementById('pesMtr'); if(campo)campo.value=mtr;
+  mostrarStatus(['MTR '+mtr+' reconhecido e preenchido.']);
+};
 })();
 </script>
 </body></html>
