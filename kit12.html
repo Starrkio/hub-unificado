@@ -3064,6 +3064,22 @@ function acoes(tipo,id){
   return '<div class="acoesRegistro"><button type="button" data-editar="'+tipo+':'+id+'">Editar</button>'+
          '<button type="button" class="apagar" data-apagar="'+tipo+':'+id+'">Apagar</button></div>';
 }
+// ---------- Listas longas: 5 por vez + Ver mais ----------
+const PAGINA_LISTA=5;
+const visiveisLista={visitas:PAGINA_LISTA,notificacoes:PAGINA_LISTA,anotacoes:PAGINA_LISTA,pesagens:PAGINA_LISTA,reverificacoes:PAGINA_LISTA};
+function botaoVerMais(chave,total){
+  const mostrando=Math.min(visiveisLista[chave],total);
+  if(total<=mostrando)return '';
+  return '<button type="button" class="sec" data-ver-mais="'+chave+'" style="width:100%;margin-top:8px">Ver mais ('+mostrando+' de '+total+')</button>';
+}
+function resetarLista(chave){visiveisLista[chave]=PAGINA_LISTA}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ver-mais]'); if(!b)return;
+  const chave=b.dataset.verMais;
+  if(!(chave in visiveisLista))return;
+  visiveisLista[chave]+=PAGINA_LISTA;
+  ({visitas:renderVisitas,notificacoes:renderNotifs,anotacoes:renderAnotacoes,pesagens:renderPesagens,reverificacoes:()=>reverificacoes()}[chave])();
+});
 function irPara(i){const b=document.querySelector('[data-ir="'+i+'"]');if(b)b.click()}
 function rolar(el){try{el&&el.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 
@@ -3102,12 +3118,12 @@ function renderVisitas(){
   const box=$('#listaVisitas'); if(!box)return;
   const q=($('#buscaPrevia')?$('#buscaPrevia').value:'').trim().toLowerCase();
   const vs=dados.visitas.filter(v=>!q||(v.loja||'').toLowerCase().includes(q));
-  box.innerHTML=vs.length?vs.map(v=>'<div class="registro"><b>'+esc(v.loja)+'</b> — '+esc(fmt(v.data))+
+  box.innerHTML=vs.length?vs.slice(0,visiveisLista.visitas).map(v=>'<div class="registro"><b>'+esc(v.loja)+'</b> — '+esc(fmt(v.data))+
     (v.status?' <span class="badge">'+esc(v.status)+'</span>':'')+
-    (v.observado?'<br><span class="mini">'+esc(v.observado)+'</span>':'')+acoes('visita',v.id)+'</div>').join('')
+    (v.observado?'<br><span class="mini">'+esc(v.observado)+'</span>':'')+acoes('visita',v.id)+'</div>').join('')+botaoVerMais('visitas',vs.length)
     :'<div class="vazio">Nenhum registro</div>';
 }
-const buscaPrevia=$('#buscaPrevia'); if(buscaPrevia)buscaPrevia.addEventListener('input',renderVisitas);
+const buscaPrevia=$('#buscaPrevia'); if(buscaPrevia)buscaPrevia.addEventListener('input',()=>{resetarLista('visitas');renderVisitas()});
 
 let salvandoLocal=false;
 $('#salvarCoal').onclick=()=>{
@@ -3192,9 +3208,9 @@ $('#salvarNotif').onclick=entregarEditavel;
 const bc=$('#compartilharNotif'); if(bc)bc.onclick=entregarEditavel;
 function renderNotifs(){
   const box=$('#listaNotifs'); if(!box)return;
-  box.innerHTML=dados.notifs.length?dados.notifs.map(n=>'<div class="registro"><b>'+esc(n.loja)+'</b> '+
+  box.innerHTML=dados.notifs.length?dados.notifs.slice(0,visiveisLista.notificacoes).map(n=>'<div class="registro"><b>'+esc(n.loja)+'</b> '+
     '<span class="badge">'+esc(n.numero)+'ª</span> — '+esc(fmt(n.data))+
-    '<br><span class="mini">'+esc(n.motivo)+'</span>'+acoes('notificacao',n.id)+'</div>').join('')
+    '<br><span class="mini">'+esc(n.motivo)+'</span>'+acoes('notificacao',n.id)+'</div>').join('')+botaoVerMais('notificacoes',dados.notifs.length)
     :'<div class="vazio">Nenhuma notificação gerada</div>';
 }
 
@@ -3205,14 +3221,15 @@ reverificacoes=function(){
     const k=[(n.loja||'').toLowerCase(),n.numero,n.data,p].join('|'); if(vistos.has(k))return; vistos.add(k);
     const venc=new Date(n.data+'T12:00'); venc.setDate(venc.getDate()+p); itens.push({n:n,p:p,venc:venc});});});
   if(!itens.length){box.innerHTML='<div class="vazio">Nenhuma reverificação pendente</div>';return}
-  box.innerHTML=itens.sort((a,b)=>a.venc-b.venc).map(x=>{
+  itens.sort((a,b)=>a.venc-b.venc);
+  box.innerHTML=itens.slice(0,visiveisLista.reverificacoes).map(x=>{
     const vencida=x.venc<new Date(hojeISO+'T12:00');
     return '<div class="registro"><b>'+esc(x.n.loja)+'</b> <span class="badge">'+esc(x.n.numero)+'ª</span> reverificar em '+x.p+' dias — '+
       '<span class="'+(vencida?'vencida':'')+'">'+(vencida?'vencida em ':'')+x.venc.toLocaleDateString('pt-BR')+'</span>'+
       '<div class="acoesRegistro"><button type="button" data-rev-feito="'+x.n.id+':'+x.p+'">Feito</button>'+
       '<button type="button" data-editar="notificacao:'+x.n.id+'">Editar</button>'+
       '<button type="button" class="apagar" data-rev-apagar="'+x.n.id+':'+x.p+'">Apagar</button></div></div>';
-  }).join('');
+  }).join('')+botaoVerMais('reverificacoes',itens.length);
   box.querySelectorAll('[data-rev-feito]').forEach(b=>b.onclick=()=>{
     const [id,p]=b.dataset.revFeito.split(':'); const n=dados.notifs.find(x=>x.id===id);
     if(n){n['rev'+p]=true;salvar();reverificacoes();}});
@@ -3228,8 +3245,8 @@ reverificacoes=function(){
 // ---------- Anotações rápidas ----------
 function renderAnotacoes(){
   const box=$('#listaAnotacoes'); if(!box)return;
-  box.innerHTML=anotacoes.length?anotacoes.slice().reverse().map(a=>'<div class="registro"><b>'+esc(a.area)+'</b> '+
-    '<span class="mini">'+esc(new Date(a.data).toLocaleString('pt-BR'))+'</span><br>'+esc(a.texto)+acoes('anotacao',a.id)+'</div>').join('')
+  box.innerHTML=anotacoes.length?anotacoes.slice().reverse().slice(0,visiveisLista.anotacoes).map(a=>'<div class="registro"><b>'+esc(a.area)+'</b> '+
+    '<span class="mini">'+esc(new Date(a.data).toLocaleString('pt-BR'))+'</span><br>'+esc(a.texto)+acoes('anotacao',a.id)+'</div>').join('')+botaoVerMais('anotacoes',anotacoes.length)
     :'<div class="vazio">Nenhuma anotação</div>';
 }
 $('#salvarAnotacao').onclick=()=>{
@@ -3280,15 +3297,15 @@ function renderPesagens(){
     if(q&&!txt.includes(q))return false;
     if(pendentes&&!(x.itens||[]).some(i=>!i.pesoRecebimento))return false;
     return true;});
-  box.innerHTML=lista.length?lista.map(x=>{
+  box.innerHTML=lista.length?lista.slice(0,visiveisLista.pesagens).map(x=>{
     const kg=(x.itens||[]).reduce((a,i)=>a+(window.__kitParsePeso(i.pesoEmissao)||0),0);
     return '<div class="registro"><b>MTR '+esc(x.mtr||x.numero||'')+'</b>'+(x.fechado?' <span class="mini">· mês fechado</span>':'')+' — coleta '+esc((x.coleta||x.dataColeta)?fmt(x.coleta||x.dataColeta):'—')+
       '<br><span class="mini">'+esc((x.itens||[]).map(i=>i.tipo).filter(Boolean).join(', '))+
-      (kg?' · '+kg.toLocaleString('pt-BR')+' kg':'')+'</span>'+acoes('pesagem',x.id)+'</div>';}).join('')
+      (kg?' · '+kg.toLocaleString('pt-BR')+' kg':'')+'</span>'+acoes('pesagem',x.id)+'</div>';}).join('')+botaoVerMais('pesagens',lista.length)
     :'<div class="vazio">Nenhum lançamento</div>';
 }
-const filtroP=$('#filtroPesagens'); if(filtroP)filtroP.addEventListener('input',renderPesagens);
-const segP=$('#segPesagens'); if(segP)segP.addEventListener('click',()=>setTimeout(renderPesagens,0));
+const filtroP=$('#filtroPesagens'); if(filtroP)filtroP.addEventListener('input',()=>{resetarLista('pesagens');renderPesagens()});
+const segP=$('#segPesagens'); if(segP)segP.addEventListener('click',()=>{resetarLista('pesagens');setTimeout(renderPesagens,0)});
 $('#salvarPesagem').onclick=()=>{
   const novo=capturaPesagem();
   if(!novo.mtr)return alert('Informe o N° MTR.');
@@ -4672,6 +4689,7 @@ if(btnCopiarComp)btnCopiarComp.onclick=async()=>{const t=compiladoTexto();
   try{await navigator.clipboard.writeText(t);alert('Compilado copiado.')}catch(e){alert(t)}};
 const btnBaixarComp=document.getElementById('baixarCompilado');
 if(btnBaixarComp)btnBaixarComp.onclick=async()=>{if(typeof baixar==='function')await baixar(new Blob([compiladoTexto()],{type:'text/plain'}),'compilado-coal.txt')};
+let visiveisNotasPrevia=5;
 function renderPrevia(){
   const modulo=(document.getElementById('previaModulo')||{}).value||'todos';
   const mes=(document.getElementById('previaMes')||{}).value||'';
@@ -4685,17 +4703,20 @@ function renderPrevia(){
   if(cont)cont.textContent='Mostrando '+vs.length+' visita(s) e '+ns.length+' nota(s).';
   if(boxV&&modulo!=='todos'&&modulo!=='visitas')boxV.innerHTML='';
   if(boxN){
-    boxN.innerHTML=ns.length?ns.slice().reverse().map(n=>'<div class="registro"><b>'+esc(n.area||'Nota')+'</b> '
+    boxN.innerHTML=ns.length?ns.slice().reverse().slice(0,visiveisNotasPrevia).map(n=>'<div class="registro"><b>'+esc(n.area||'Nota')+'</b> '
       +'<span class="mini">'+esc(String(n.data||'').split('-').reverse().join('/'))+(n.resolvida?' · resolvida':'')+'</span><br>'+esc(n.texto)
       +'<div class="acoesRegistro"><button type="button" data-nota-resolvida="'+esc(n.id)+'">'+(n.resolvida?'Reabrir':'Marcar resolvida')+'</button></div></div>').join('')
+      +(ns.length>visiveisNotasPrevia?'<button type="button" class="sec" data-ver-mais-notas style="width:100%;margin-top:8px">Ver mais ('+Math.min(visiveisNotasPrevia,ns.length)+' de '+ns.length+')</button>':'')
       :(modulo==='notas'?'<div class="vazio">Nenhuma nota</div>':'');
+    const btnMaisNotas=boxN.querySelector('[data-ver-mais-notas]');
+    if(btnMaisNotas)btnMaisNotas.onclick=()=>{visiveisNotasPrevia+=5;renderPrevia()};
     boxN.querySelectorAll('[data-nota-resolvida]').forEach(b=>b.onclick=()=>{
       const n=notas(); const alvo=n.find(x=>x.id===b.dataset.notaResolvida);
       if(alvo){alvo.resolvida=!alvo.resolvida;salvarNotas(n);renderPrevia();}});
   }
 }
 ['previaModulo','previaMes','buscaPrevia'].forEach(id=>{const e=document.getElementById(id);
-  if(e)e.addEventListener('input',()=>setTimeout(renderPrevia,0))});
+  if(e)e.addEventListener('input',()=>{visiveisNotasPrevia=5;setTimeout(renderPrevia,0)})});
 renderPrevia();
 // ---------- Categorias de pesagem ----------
 const LS_CATS='kit14_categorias_pesagem';
