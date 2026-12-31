@@ -37,7 +37,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 .grafico{margin-top:14px}
 .barras{display:flex;align-items:flex-end;gap:14px;height:170px;padding:34px 6px 0;border-bottom:2px solid var(--borda);background:repeating-linear-gradient(to top,#eef5f9 0,#eef5f9 1px,transparent 1px,transparent 34px)}
 .coluna{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.valorBarra{font-size:13px;font-weight:800;color:var(--azul);text-align:center;line-height:1.35;margin-bottom:6px;white-space:nowrap}
+.valorBarra{font-size:13px;font-weight:800;color:var(--azul);text-align:center;line-height:1.45;margin-bottom:6px;white-space:nowrap}
 .valorBarra small{display:block;font-weight:700;color:var(--suave);font-size:12px}
 .barra{width:100%;max-width:92px;border-radius:10px 10px 0 0;transition:height .35s ease}
 .barra.rec{background:linear-gradient(180deg,#46B4EC,#2281B1)}
@@ -66,7 +66,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 #rodapeFixo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #c8dce8;z-index:20}
 #rodapeFixo.oculto{display:none}#rodapeFixo button{flex:1;padding:15px;border:1px solid #c8dce8;border-radius:14px;background:#fff;font-weight:700;font-size:16px}
 #rodapeFixo #rodSalvar{background:var(--azul2,#2281B1);color:#fff;border:0}main{padding-bottom:190px}</style></head><body>
-<header><h1>Kit de Campo</h1><p>Shopping Vila Velha · 1.3</p><p id='avisoDia' class='avisoDia oculto'></p><p id='avisoOffline' class='avisoDia oculto'></p></header>
+<header><h1>Kit de Campo</h1><p id="shoppingCabecalho">Shopping Vila Velha · 1.4</p><p id='avisoDia' class='avisoDia oculto'></p><p id='avisoOffline' class='avisoDia oculto'></p></header>
 <main>
 <section class="tela ativa"><h2>Ronda</h2>
 <div class="card"><h3>Buscar loja</h3><input id="buscaLoja" placeholder="Nome da loja"><div id="resultadoBusca"></div></div>
@@ -82,7 +82,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <section class="tela"><h2>Controle de Orientação ao Lojista</h2>
 <div class="card"><div class="seg" data-seg><button class="ativo" data-sub="coalForm">COAL</button><button data-sub="notasForm">Notas da Semana</button><button data-sub="previaCoal">Prévia</button></div>
 <div id="coalForm">
-<div class="dupla"><div class="oculto"><label>Shopping</label><input value="Shopping Vila Velha"></div>
+<div class="dupla"><div class="oculto"><label>Shopping</label><input class="shoppingOculto" value="Shopping Vila Velha"></div>
 <div><label>Data da visita</label><input type="date" class="hoje" id="coalData"></div></div>
 <label>Loja / restaurante *</label><input id="coalLoja" placeholder="Nome da loja">
 <h3 style="margin-top:16px">Pessoas que ouviram a orientação *</h3>
@@ -178,7 +178,7 @@ summary{font-weight:700;color:var(--azul);padding:8px 2px;cursor:pointer;font-si
 <details><summary>Segurança dos dados</summary>
 <div class="grade"><button type="button">Baixar cópia</button><button type="button">Restaurar Backup</button></div></details></div>
 <div class="card"><h3>Novo lançamento</h3>
-<span class="oculto"><label>Shopping *</label><input value="Shopping Vila Velha"></span>
+<span class="oculto"><label>Shopping *</label><input class="shoppingOculto" value="Shopping Vila Velha"></span>
 <label>N° MTR *</label><input id="pesMtr" placeholder="Ex.: 2111314799" inputmode="numeric">
 <div class="dupla"><div><label>Data da coleta *</label><input type="date" id="pesColeta"></div>
 <div><label>Data de emissão do MTR *</label><input type="date" id="pesEmissao"></div></div>
@@ -264,10 +264,10 @@ if(!dados.visitas.some(v=>v.loja.trim().toLowerCase()===loja.toLowerCase()&&v.da
 salvar();contador();alert('Visita salva: '+loja);setTimeout(()=>{salvando=false;travarSalvar(false)},600)};contador();
 // salvar notificação (histórico local p/ reverificação e loja repetida)
 function numeroAtual(){return [...$('#segNumero').children].findIndex(b=>b.classList.contains('ativo'))+1}
-function dadosNotif(){const loja=$('#notifLoja').value.trim();return{loja,numero:numeroAtual(),motivo:$('#campoMotivo').value.trim(),
+function dadosNotif(){const loja=$('#notifLoja').value.trim();return{shopping:(window.__kitShoppingAtual?window.__kitShoppingAtual():''),loja,numero:numeroAtual(),motivo:$('#campoMotivo').value.trim(),
 data:hojeISO,prazo:($('#notifPrazo')||{}).value||'',titulo:(($('#notifTitulo')||{}).value||'DESCARTE IRREGULAR').trim()||'DESCARTE IRREGULAR',
 assina:(($('#notifAssina')||{}).value||'').trim(),cargo:(($('#notifCargo')||{}).value||'').trim(),obs:(($('#notifObs')||{}).value||'').trim()}}
-function textoNotif(d){return [d.numero+'ª NOTIFICAÇÃO — '+d.titulo,'','Loja: '+d.loja,'Data: '+fmt(d.data),'',
+function textoNotif(d){return [d.numero+'ª NOTIFICAÇÃO — '+d.titulo,'',d.shopping?'Shopping: '+d.shopping:'','Loja: '+d.loja,'Data: '+fmt(d.data),'',
 'Notificamos a loja acima quanto '+d.motivo+'.'+(d.obs?' '+d.obs:''),
 d.prazo?'Prazo para adequação: '+d.prazo+' dia(s).':'','',
 'Assinatura do lojista (opcional): ______________________','',
@@ -283,7 +283,7 @@ await baixar(blob,nome)}catch(e){alert('Não consegui gerar o Word: '+(e&&e.mess
 finally{setTimeout(()=>{salvando=false;travarSalvar(false)},600)}}
 $('#salvarNotif').onclick=entregarNotif;
 const btnComp=$('#compartilharNotif');if(btnComp)btnComp.onclick=entregarNotif;
-const btnPrev=$('#previaNotif');if(btnPrev)btnPrev.onclick=()=>{const d=dadosNotif();const box=$('#previaDocumento');
+const btnPrev=$('#previaNotif');if(btnPrev)btnPrev.onclick=()=>{const d=(window.__kitCapturaNotif?window.__kitCapturaNotif():dadosNotif());const box=$('#previaDocumento');
 if(!d.loja)return alert('Informe a loja.');
 box.textContent=textoNotif(d);
 const inp=document.querySelectorAll('section.tela')[1].querySelector('[data-fotos]');
@@ -3045,7 +3045,7 @@ function capturaVisita(){
     const ins=d.querySelectorAll('input,select');
     return {nome:ins[0]?ins[0].value.trim():'',cargo:ins[1]?ins[1].value:'',vezes:ins[2]?ins[2].value:''};
   }).filter(p=>p.nome);
-  return {loja:$('#coalLoja').value.trim(),data:$('#coalData').value||hojeISO,pessoas:pessoas,
+  return {shopping:(window.__kitShoppingAtual?window.__kitShoppingAtual():''),loja:$('#coalLoja').value.trim(),data:$('#coalData').value||hojeISO,pessoas:pessoas,
     separa:$('#qSepara').value,papelao:$('#qPapelao').value,onde:$('#qOnde').value,
     coletorOrganico:$('#qColetorOrganico').value,especiais:$('#qEspeciais').value,
     equipe:$('#qEquipe').value,dificuldade:$('#qDificuldade').value,status:$('#qStatus').value,
@@ -3091,14 +3091,14 @@ $('#salvarCoal').onclick=()=>{
     if(editando.visita){
       const i=dados.visitas.findIndex(v=>v.id===editando.visita);
       if(i>=0){const antes=clone(dados.visitas[i]);
-        dados.visitas[i]=Object.assign({},dados.visitas[i],novo,{id:editando.visita});
+        dados.visitas[i]=Object.assign({},dados.visitas[i],novo,{id:editando.visita,shopping:dados.visitas[i].shopping||novo.shopping});
         registrarHistorico('visita-coal','edicao',editando.visita,antes,dados.visitas[i]);}
       editando.visita=null; $('#salvarCoal').textContent='Salvar registro COAL';
       $('#coalData').classList.add('hoje');
       alert('Visita atualizada: '+novo.loja);
     }else{
       const ex=dados.visitas.find(v=>(v.loja||'').trim().toLowerCase()===novo.loja.toLowerCase()&&v.data===novo.data);
-      if(ex){const antes=clone(ex);Object.assign(ex,novo,{id:ex.id});
+      if(ex){const antes=clone(ex);Object.assign(ex,novo,{id:ex.id,shopping:ex.shopping||novo.shopping});
         registrarHistorico('visita-coal','edicao',ex.id,antes,ex);}
       else dados.visitas.push(Object.assign({id:novoId()},novo));
       alert('Visita salva: '+novo.loja);
@@ -3110,10 +3110,14 @@ $('#salvarCoal').onclick=()=>{
 // ---------- Notificações ----------
 function capturaNotif(){
   const d=dadosNotif();
+  const antiga=editando.notif?dados.notifs.find(n=>n.id===editando.notif)
+    :dados.notifs.find(n=>(n.loja||'').trim().toLowerCase()===d.loja.toLowerCase()&&n.numero===d.numero&&n.data===d.data&&(n.motivo||'').trim().toLowerCase()===d.motivo.toLowerCase());
+  if(antiga&&antiga.shopping)d.shopping=antiga.shopping;
   d.data=$('#notifData').value||d.data;
   d.dataOcorrencia=$('#notifDataOcorrencia').value||d.data;
   return d;
 }
+window.__kitCapturaNotif=capturaNotif;
 function preencheNotif(n){
   irPara(2);
   $('#notifLoja').value=n.loja||'';
@@ -3132,13 +3136,13 @@ function registrarNotifEditavel(d){
   if(editando.notif){
     const i=dados.notifs.findIndex(n=>n.id===editando.notif);
     if(i>=0){const antes=clone(dados.notifs[i]);
-      dados.notifs[i]=Object.assign({},dados.notifs[i],d,{id:editando.notif});
+      dados.notifs[i]=Object.assign({},dados.notifs[i],d,{id:editando.notif,shopping:dados.notifs[i].shopping||d.shopping});
       registrarHistorico('notificacao','edicao',editando.notif,antes,dados.notifs[i]);}
     editando.notif=null;
     $('#notifData').classList.add('hoje'); $('#notifDataOcorrencia').classList.add('hoje');
   }else{
     const ex=dados.notifs.find(n=>chave(n)===chave(d));
-    if(ex){const antes=clone(ex);Object.assign(ex,d,{id:ex.id,rev7:ex.rev7,rev14:ex.rev14});
+    if(ex){const antes=clone(ex);Object.assign(ex,d,{id:ex.id,shopping:ex.shopping||d.shopping,rev7:ex.rev7,rev14:ex.rev14});
       registrarHistorico('notificacao','edicao',ex.id,antes,ex);}
     else dados.notifs.push(Object.assign({id:novoId(),rev7:false,rev14:false},d));
   }
@@ -3202,11 +3206,11 @@ function renderAnotacoes(){
 }
 $('#salvarAnotacao').onclick=()=>{
   const t=$('#anotTexto').value.trim(); if(!t)return;
-  const novo={area:$('#anotArea').value,texto:t};
+  const novo={shopping:(window.__kitShoppingAtual?window.__kitShoppingAtual():''),area:$('#anotArea').value,texto:t};
   if(editando.anotacao){
     const i=anotacoes.findIndex(a=>a.id===editando.anotacao);
     if(i>=0){const antes=clone(anotacoes[i]);
-      anotacoes[i]=Object.assign({},anotacoes[i],novo);
+      anotacoes[i]=Object.assign({},anotacoes[i],novo,{shopping:anotacoes[i].shopping||novo.shopping});
       registrarHistorico('anotacao-rapida','edicao',editando.anotacao,antes,anotacoes[i]);}
     editando.anotacao=null; $('#salvarAnotacao').textContent='Salvar anotação';
     $('#anotInfo').textContent='Anotação atualizada.';
@@ -3225,7 +3229,7 @@ function capturaPesagem(){
       quantidade:ins[2]?ins[2].value:'',pesoRecebimento:ins[3]?ins[3].value:'',
       equipamento:ins[4]?ins[4].value:'',obs:ins[5]?ins[5].value:''};
   }).filter(x=>x.tipo||x.pesoEmissao);
-  return {mtr:$('#pesMtr').value.trim(),coleta:$('#pesColeta').value,emissao:$('#pesEmissao').value,itens:itens};
+  return {shopping:(window.__kitShoppingAtual?window.__kitShoppingAtual():''),mtr:$('#pesMtr').value.trim(),coleta:$('#pesColeta').value,emissao:$('#pesEmissao').value,itens:itens};
 }
 function preenchePesagem(x){
   irPara(3);
@@ -3262,7 +3266,7 @@ $('#salvarPesagem').onclick=()=>{
   if(editando.pesagem){
     const i=pesagens.findIndex(x=>x.id===editando.pesagem);
     if(i>=0){const antes=clone(pesagens[i]);
-      pesagens[i]=Object.assign({},pesagens[i],novo,{id:editando.pesagem,atualizadoEm:new Date().toISOString()});
+      pesagens[i]=Object.assign({},pesagens[i],novo,{id:editando.pesagem,shopping:pesagens[i].shopping||novo.shopping,atualizadoEm:new Date().toISOString()});
       registrarHistorico('pesagem','edicao',editando.pesagem,antes,pesagens[i]);}
     editando.pesagem=null; $('#salvarPesagem').textContent='Salvar lançamento';
     $('#pesInfo').textContent='Lançamento atualizado.';
@@ -3344,8 +3348,8 @@ document.addEventListener('click',e=>{
 
 // ---------- Backup JSON + seção oculta do .txt (lugares do histórico) ----------
 function montarBackup(){
-  return {app:'Kit de Campo',versao:'1.3',exportadoEm:new Date().toISOString(),
-    dados:{visitas:clone(dados.visitas),notificacoes:clone(dados.notifs),
+  return {app:'Kit de Campo',versao:'1.4',exportadoEm:new Date().toISOString(),
+    dados:{shopping:localStorage.getItem('kitShopping')||'',visitas:clone(dados.visitas),notificacoes:clone(dados.notifs),
       anotacoes:clone(anotacoes),pesagens:clone(pesagens),
       contatos:contatosAtuais(),linkContatos:localStorage.getItem('kitLinkContatos')||'',
       frasesObservado:ler('kitCampoFrasesObservado',[])},
@@ -3389,6 +3393,7 @@ function restaurarBackup(obj){
   (d.contatos||[]).forEach(c=>{const k=(c.nome||'')+'|'+(c.valor||'');if(!chaves.has(k)){cs.push(c);chaves.add(k)}});
   gravar('kitContatosUteis',cs);
   if(d.linkContatos&&!localStorage.getItem('kitLinkContatos'))localStorage.setItem('kitLinkContatos',d.linkContatos);
+  if(d.shopping&&!localStorage.getItem('kitShopping')){localStorage.setItem('kitShopping',d.shopping);if(window.__kitAplicarShopping)window.__kitAplicarShopping();}
   // histórico: une sem apagar o que já existe neste aparelho
   const hids=new Set(historico.map(h=>h.id));
   (obj.historicoEdicoes||[]).forEach(h=>{if(!h.id)h.id=novoId();if(!hids.has(h.id)){historico.push(h);hids.add(h.id)}});
@@ -3483,55 +3488,118 @@ renderVisitas(); renderNotifs(); renderAnotacoes(); renderPesagens(); reverifica
 
 </script>
 <script>
-// ---------- Exportação de planilhas .xlsx (sem histórico de edições) ----------
+// ---------- Exportação de planilhas .xlsx nos modelos oficiais (Luciana) ----------
+// Orientação: aba "Controle - Orientações" (título B1:K2, cabeçalho linha 4,
+// dados B–K a partir da linha 5, como na planilha real de dezembro) + "Planilha1"
+// com as listas do modelo. Pesagens: Instruções + Recicláveis/Rejeito/Orgânico,
+// título, shopping, cabeçalhos e totais dos modelos. Sem histórico de edições.
 (function(){
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const escX=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const lerLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
-const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
-const dataBR=d=>{if(!d)return '';const p=String(d).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(d)};
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
+function serialData(d){const p=String(d||'').slice(0,10).split('-');if(p.length!==3)return null;
+  const ms=Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(1899,11,30);return Math.round(ms/86400000)}
+function shoppingAtual(){
+  const salvo=localStorage.getItem('kitShopping'); if(salvo)return salvo;
+  const inp=[...document.querySelectorAll('input')].find(i=>/^Shopping /i.test(i.value||'')&&i.closest('.oculto'));
+  return inp?inp.value.trim():'Shopping Vila Velha';
+}
 function colLetra(n){let s='';n++;while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
-function folhaXml(linhas,larguras){
-  const rows=linhas.map((linha,ri)=>'<row r="'+(ri+1)+'">'+linha.map((v,ci)=>{
-    const ref=colLetra(ci)+(ri+1), estilo=ri===0?' s="1"':'';
-    if(typeof v==='number'&&isFinite(v))return '<c r="'+ref+'"'+estilo+'><v>'+v+'</v></c>';
-    if(v==null||v==='')return '<c r="'+ref+'"'+estilo+'/>';
-    return '<c r="'+ref+'"'+estilo+' t="inlineStr"><is><t xml:space="preserve">'+escX(v)+'</t></is></c>';
-  }).join('')+'</row>').join('');
-  const cols=(larguras||[]).map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('');
+// estilos: 0 normal | 1 título orientação | 2 cabeçalho orientação | 3 data |
+// 4 número 2 casas | 5 título pesagens | 6 shopping pesagens | 7 cabeçalho pesagens |
+// 8 instruções título | 9 instruções texto | 10 centro | 11 total
+function folhaXml(linhas,larguras,opts){
+  opts=opts||{};
+  const rows=linhas.map((linha,ri)=>{
+    const h=opts.alturas&&opts.alturas[ri+1];
+    return '<row r="'+(ri+1)+'"'+(h?' ht="'+h+'" customHeight="1"':'')+'>'+(linha||[]).map((cel,ci)=>{
+      if(cel==null)return '';
+      const o=(typeof cel==='object')?cel:{v:cel};
+      if(o.v==null||o.v==='')return o.s?'<c r="'+colLetra(ci)+(ri+1)+'" s="'+o.s+'"/>':'';
+      const ref=colLetra(ci)+(ri+1), estilo=o.s?' s="'+o.s+'"':'';
+      if(o.f)return '<c r="'+ref+'"'+estilo+'><f>'+escX(o.f)+'</f><v>'+(o.v||0)+'</v></c>';
+      if(typeof o.v==='number'&&isFinite(o.v))return '<c r="'+ref+'"'+estilo+'><v>'+o.v+'</v></c>';
+      return '<c r="'+ref+'"'+estilo+' t="inlineStr"><is><t xml:space="preserve">'+escX(o.v)+'</t></is></c>';
+    }).join('')+'</row>'}).join('');
+  const cols=(larguras||[]).map((w,i)=>w?'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>':'').join('');
+  const freeze=opts.freeze?'<pane ySplit="'+opts.freeze+'" topLeftCell="A'+(opts.freeze+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(opts.freeze+1)+'" sqref="A'+(opts.freeze+1)+'"/>':'';
+  const merges=(opts.merges&&opts.merges.length)?'<mergeCells count="'+opts.merges.length+'">'+opts.merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'';
+  const vals=(opts.validacoes&&opts.validacoes.length)?'<dataValidations count="'+opts.validacoes.length+'">'+opts.validacoes.map(v=>'<dataValidation type="list" allowBlank="1" showDropDown="0" sqref="'+v[0]+'"><formula1>'+escX(v[1])+'</formula1></dataValidation>').join('')+'</dataValidations>':'';
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
-   '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
-   (cols?'<cols>'+cols+'</cols>':'')+'<sheetData>'+rows+'</sheetData></worksheet>';
+   '<sheetViews><sheetView workbookViewId="0">'+freeze+'</sheetView></sheetViews>'+
+   (cols?'<cols>'+cols+'</cols>':'')+'<sheetData>'+rows+'</sheetData>'+merges+vals+'</worksheet>';
 }
-function gerarXlsx(abas){ // abas: [{nome,linhas,larguras}]
+function gerarXlsx(abas){
   const enc=new TextEncoder();
   const tipos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
     abas.map((a,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+
     '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
   const relRaiz='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const definidos=abas.map((a,i)=>a.printTitles?'<definedName name="_xlnm.Print_Titles" localSheetId="'+i+'">\''+escX(a.nome)+'\'!$1:$'+a.printTitles+'</definedName>':'').join('');
   const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
-    abas.map((a,i)=>'<sheet name="'+escX(a.nome.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>';
+    abas.map((a,i)=>'<sheet name="'+escX(a.nome.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets>'+
+    (definidos?'<definedNames>'+definidos+'</definedNames>':'')+'</workbook>';
   const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
     abas.map((a,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+
     '<Relationship Id="rId'+(abas.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
   const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
-    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts>'+
-    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1D5F81"/></patternFill></fill></fills>'+
+    '<numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts>'+
+    '<fonts count="7">'+
+    '<font><sz val="11"/><name val="Calibri"/></font>'+                                    //0
+    '<font><b/><color rgb="FFFFFFFF"/><sz val="18"/><name val="Calibri"/></font>'+          //1
+    '<font><b/><color rgb="FFFFFFFF"/><sz val="12"/><name val="Calibri"/></font>'+          //2
+    '<font><b/><sz val="12"/><name val="Times New Roman"/></font>'+                         //3
+    '<font><b/><sz val="12"/><name val="Calibri"/></font>'+                                 //4
+    '<font><b/><sz val="10"/><name val="Times New Roman"/></font>'+                         //5
+    '<font><sz val="11"/><name val="Aptos Narrow"/></font></fonts>'+                        //6
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF00616F"/></patternFill></fill></fills>'+
     '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
-    '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
-    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs></styleSheet>';
+    '<cellXfs count="12">'+
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+ //0 normal
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'+ //1 título orientação
+    '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ //2 cabeçalho orientação
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>'+ //3 data
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf>'+ //4 número
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ //5 título pesagens
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ //6 shopping/instruções
+    '<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ //7 cabeçalho pesagens
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ //8
+    '<xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ //9 instruções texto
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>'+ //10 centro
+    '<xf numFmtId="165" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/>'+ //11 total número
+    '</cellXfs></styleSheet>';
   const arquivos=[{nome:'[Content_Types].xml',dados:enc.encode(tipos)},{nome:'_rels/.rels',dados:enc.encode(relRaiz)},
     {nome:'xl/workbook.xml',dados:enc.encode(wb)},{nome:'xl/_rels/workbook.xml.rels',dados:enc.encode(wbRels)},
     {nome:'xl/styles.xml',dados:enc.encode(styles)}];
-  abas.forEach((a,i)=>arquivos.push({nome:'xl/worksheets/sheet'+(i+1)+'.xml',dados:enc.encode(folhaXml(a.linhas,a.larguras))}));
+  abas.forEach((a,i)=>arquivos.push({nome:'xl/worksheets/sheet'+(i+1)+'.xml',dados:enc.encode(folhaXml(a.linhas,a.larguras,a))}));
   const zip=_zipStore(arquivos);
   return new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 function mesRef(datas){
   const validas=datas.filter(d=>/^\d{4}-\d{2}/.test(String(d||''))).sort();
-  const base=validas.length?validas[validas.length-1].slice(0,7):new Date().toISOString().slice(0,7);
-  return base;
+  return validas.length?validas[validas.length-1].slice(0,7):new Date().toISOString().slice(0,7);
+}
+const SHOPPINGS_MODELO=['Amazonas Shopping','Bangu Shopping','Boulevard Campos','Boulevard Shopping Bauru','Boulevard Shopping Belém','Boulevard Shopping Belo Horizonte','Campo Grande','Campo Limpo Shopping','Carioca Shopping','Cariri','Catuai Londrina','Catuai Maringá','Caxias Shopping','Del Rey','Eldorado','Estação BH','Estação Cuiabá','Estação Curitiba','Feira de Santana','Franca Shopping','Goiânia','Independência Shopping','Jardim Sul','Manauara Shopping','Metrô Santa Cruz','Metrópole Shopping','Montes Claros','Mooca','Norte Shopping','Parque D. Pedro Shopping','Parque Shopping Belém','Passeio das Águas Shopping','Passeio Shopping','Plaza Niterói','Plaza Sul Shopping','Praça Nova Araçatuba','Praça Nova Santa Maria','Recreio','Rio Anil','Santana Parque Shopping','São Bernardo','Shopping Curitiba','Shopping da Bahia','Shopping Grande Rio','Shopping Leblon','Shopping Parangaba','Shopping Piracicaba','Shopping Taboão','Tamboré','Tijuca','Uberlândia Center Shopping','Via Parque Shopping','Vila Velha','Villagio Caxias','Villa-Lobos','Vitória da Conquista'];
+function observacaoVisita(v){
+  const partes=[];
+  if(v.observado)partes.push(v.observado);
+  else if(v.obs)partes.push(v.obs);
+  const q=[];
+  if(v.separa)q.push('Separa orgânico/reciclável/rejeito: '+v.separa);
+  if(v.papelao)q.push('Papelão desmontado: '+v.papelao);
+  if(v.onde)q.push('Onde descarta: '+v.onde);
+  if(v.especiais)q.push('Óleo/vidro/lâmpada/pilha: '+v.especiais);
+  if(v.equipe)q.push('Equipe sabe o procedimento: '+v.equipe);
+  if(v.dificuldade&&v.dificuldade!=='Nenhuma')q.push('Dificuldade: '+v.dificuldade);
+  if(q.length)partes.push(q.join('. ')+'.');
+  if(v.orientacoes)partes.push('Orientações passadas: '+v.orientacoes);
+  else if(v.orient)partes.push('Orientações passadas: '+v.orient);
+  if(v.combinado)partes.push('Combinado: '+v.combinado+(v.prazo?' (reverificação: '+String(v.prazo).slice(0,10).split('-').reverse().join('/')+')':''));
+  else if(v.comb)partes.push('Combinado: '+v.comb);
+  return partes.join(' ');
 }
 async function exportarPlanilhaCoal(){
   try{
@@ -3540,41 +3608,142 @@ async function exportarPlanilhaCoal(){
     const mes=mesRef(visitas.map(v=>v.data));
     const doMes=visitas.filter(v=>String(v.data||'').startsWith(mes));
     const usar=doMes.length?doMes:visitas;
-    const cab=['Shopping','Loja','Nome','Cargo','Nº de orientações','Data','Status da separação','Coletor para orgânico','Separa orgânico/reciclável/rejeito','Papelão desmontado','Onde descarta','Óleo/vidro/lâmpada/pilha','Equipe sabe o procedimento','Dificuldade principal','Observado na loja','Orientações passadas','Combinado / pendências','Prazo de reverificação'];
-    const linhas=[cab];
+    const shopping=shoppingAtual();
+    const cab=['SHOPPING','LOJA','Nome','Cargo','Número de vezes que recebeu orientação','DATA DA VISITA','STATUS DE SEPARAÇÃO','COLETOR PARA ORGÂNICO?','QUANTIDADE DE FUNCIONÁRIOS PARTICIPANTES','OBSERVAÇÕES'];
+    const linhas=[
+      [null,{v:'Controle de Orientação de Lojistas - Resíduos',s:1}],
+      [],
+      [null,{v:'',s:1}],
+      [null,...cab.map(c=>({v:c,s:2}))],
+    ];
     usar.forEach(v=>{
       const pessoas=(v.pessoas&&v.pessoas.length)?v.pessoas:[{}];
-      pessoas.forEach(p=>linhas.push(['Shopping Vila Velha',v.loja||'',p.nome||'',p.cargo||'',num(p.vezes)==null?(p.vezes||''):num(p.vezes),
-        dataBR(v.data),v.status||'',v.coletorOrganico||'',v.separa||'',v.papelao||'',v.onde||'',v.especiais||'',v.equipe||'',
-        v.dificuldade||'',v.observado||'',v.orientacoes||'',v.combinado||'',dataBR(v.prazo)]));
+      const coletorRaw=v.coletorOrganico||v.p6||'';
+      const coletor=/^sim$/i.test(coletorRaw)?'SIM':(/^n[aã]o$/i.test(coletorRaw)?'NÃO':coletorRaw);
+      pessoas.forEach(p=>linhas.push([null,
+        v.shopping||shopping, v.loja||'', p.nome||'', p.cargo||'',
+        num(p.vezes)==null?(p.vezes||''):num(p.vezes),
+        {v:serialData(v.data),s:3}, v.status||'', coletor, pessoas.length,
+        observacaoVisita(v)]));
     });
-    const blob=gerarXlsx([{nome:'Orientação ao Lojista',linhas:linhas,larguras:[20,24,22,20,14,12,16,16,24,18,24,24,22,26,42,36,36,16]}]);
-    const nome='ASAS - Controle de Orientação ao Lojista - Shopping Vila Velha - '+MESES[Number(mes.slice(5,7))-1]+' '+mes.slice(0,4)+'.xlsx';
+    const listas=[[],[]];
+    SHOPPINGS_MODELO.forEach((nome,i)=>{
+      listas.push([null,null,nome,
+        ['Ótimo','Bom ','Regular ','Ruim','Crítico'][i]||'',
+        ['Não se aplica','Sim','Não'][i]||'',
+        ['Online','Presencial'][i]||'']);
+    });
+    const nomeShopping=/^shopping /i.test(shopping)?shopping:'Shopping '+shopping;
+    const blob=gerarXlsx([
+      {nome:'Controle - Orientações',linhas:linhas,
+       larguras:[1.28515625,39.28515625,23.5703125,30.7109375,26.28515625,14,33.28515625,26.28515625,28,40.5703125,60.42578125],
+       merges:['B1:K2','B3:K3'],alturas:{1:14.25,2:45,3:4.5,4:69.75},freeze:4,printTitles:4,
+       validacoes:[['F5:F1000','"1,2,3,4,5"'],['H5:H1000','"ÓTIMO,BOM,RUIM"'],['I5:I1000','"SIM,NÃO,Não se aplica"']]},
+      {nome:'Planilha1',linhas:listas,larguras:[8.7109375,8.7109375,33.28515625,8.7109375,13.5703125,8.7109375]},
+    ]);
+    const nome='ASAS - Controle de Orientação ao Lojista - '+nomeShopping+' - '+MESES[Number(mes.slice(5,7))-1]+' '+mes.slice(0,4)+'.xlsx';
     await baixar(blob,nome);
   }catch(e){alert('Não consegui exportar a planilha COAL: '+(e&&e.message||e))}
 }
+function normalizarPesagem(x){
+  return {mtr:x.mtr||x.numero||'',coleta:x.coleta||x.dataColeta||'',emissao:x.emissao||x.dataEmissao||'',
+    categoria:(x.categoria||'').toLowerCase(),shopping:x.shopping||'',
+    itens:(x.itens&&x.itens.length?x.itens:[{}]).map(it=>({
+      tipo:it.tipo||'',pesoEmissao:it.pesoEmissao,quantidade:(it.quantidade!=null&&it.quantidade!=='')?it.quantidade:it.qtdUnidades,
+      pesoRecebimento:it.pesoRecebimento,equipamento:it.equipamento||'',obs:it.obs||'',
+      conferencia:it.conferencia||''}))};
+}
+function categoriaItem(x,it){
+  if(/organ/.test(x.categoria))return 'organico';
+  if(/rejeit/.test(x.categoria))return 'rejeito';
+  if(/recicl/.test(x.categoria))return 'reciclaveis';
+  const t=(it.tipo||'').toLowerCase();
+  if(/org[aâ]nic|poda|bombona|alimento|comida/.test(t))return 'organico';
+  if(/rejeito|compactadora|n[aã]o recicl/.test(t))return 'rejeito';
+  return 'reciclaveis';
+}
 async function exportarPlanilhaPesagens(){
   try{
-    const pesagens=lerLS('kit12_pesagens',[]);
-    const ordenadas=(Array.isArray(pesagens)?pesagens:[]).slice().sort((a,b)=>String(a.coleta||'').localeCompare(String(b.coleta||'')));
-    // mês do campo de fechamento, se preenchido; senão o mês mais recente com lançamento
+    const brutas=lerLS('kit12_pesagens',[]);
+    const ordenadas=(Array.isArray(brutas)?brutas:[]).map(normalizarPesagem)
+      .sort((a,b)=>String(a.coleta||'').localeCompare(String(b.coleta||'')));
     const camposMes=[...document.querySelectorAll('input[type="month"]')].map(i=>i.value).filter(Boolean);
     const mes=camposMes.length?camposMes[camposMes.length-1]:mesRef(ordenadas.map(x=>x.coleta));
     const doMes=ordenadas.filter(x=>String(x.coleta||'').startsWith(mes));
     const usar=doMes.length?doMes:ordenadas;
-    const cab=['Shopping','Data da coleta','Data de emissão do MTR','Nº MTR','Tipo de resíduo','Peso de emissão (kg)','Quantidade de unidades','Equipamento','Peso de recebimento (kg)','Observações'];
-    const linhas=[cab]; let total=0;
-    usar.forEach(x=>{
-      const itens=(x.itens&&x.itens.length)?x.itens:[{}];
-      itens.forEach(it=>{
-        const peso=num(it.pesoEmissao); if(peso!=null)total+=peso;
-        linhas.push(['Shopping Vila Velha',dataBR(x.coleta),dataBR(x.emissao),String(x.mtr||''),it.tipo||'',
-          peso==null?'':peso,num(it.quantidade)==null?(it.quantidade||''):num(it.quantidade),it.equipamento||'',
-          num(it.pesoRecebimento)==null?'':num(it.pesoRecebimento),it.obs||'']);
+    const shopping=shoppingAtual();
+    const tituloShopping=String(shopping).toUpperCase();
+    const conf=it=>it.conferencia||'Sim';
+    const defs={
+      reciclaveis:{nome:'Recicláveis',ultima:'I',alturaCab:38.25,
+        cab:['DATA DA COLETA','DATA DE EMISSÃO\nDO MTR','N° MTR','TIPO DO RESÍDUO','PESO EMISSÃO MTR (kg)','QUANTIDADE FARDOS','O BOLETIM DE MEDIÇÃO DA EMPRESA TRANSPORTADORA/DESTINADORA ESTÁ DE ACORDO COM A PESAGEM DO SHOPPING INDICADA NO MTR?','PESO RECEBIMENTO MTR (kg)','OBSERVAÇÕES'],
+        larguras:[26.42578125,28.7109375,23.7109375,22.85546875,18.42578125,22.7109375,54.7109375,20.7109375,57.85546875],
+        linha:(x,it)=>[it.tipo||'',{v:num(it.pesoEmissao),s:4},
+          (/^\d+(?:[.,]\d+)?$/.test(String(it.quantidade==null?'':it.quantidade).trim())?num(it.quantidade):(it.quantidade||'')),conf(it),
+          {v:num(it.pesoRecebimento),s:4},it.obs||''],
+        totalCols:['E'],validacao:'G'},
+      rejeito:{nome:'Rejeito',ultima:'J',alturaCab:51,
+        cab:['DATA DA COLETA','DATA DE EMISSÃO\nDO MTR','N° MTR','TIPO DO RESÍDUO','PESO (kg)','EQUIPAMENTO','QUANTIDADE DE CAIXAS/CAÇAMBAS COLETADAS','O BOLETIM DE MEDIÇÃO DA EMPRESA TRANSPORTADORA/DESTINADORA ESTÁ DE ACORDO COM A QUANTIDADE DE TROCAS DO CONTROLE INTERNO?','PESO (kg)','OBSERVAÇÕES'],
+        larguras:[26.42578125,28.7109375,23.7109375,22.85546875,18.42578125,22.7109375,22.5703125,45.7109375,22.5703125,65.5703125],
+        linha:(x,it)=>[it.tipo||'Rejeito',{v:num(it.pesoEmissao),s:4},it.equipamento||'',
+          (/^\d+(?:[.,]\d+)?$/.test(String(it.quantidade==null?'':it.quantidade).trim())?num(it.quantidade):(it.quantidade||'')),conf(it),
+          {v:num(it.pesoRecebimento),s:4},it.obs||''],
+        totalCols:['E','G','I'],validacao:'H'},
+      organico:{nome:'Orgânico',ultima:'I',alturaCab:63.75,
+        cab:['DATA DA COLETA','DATA DE EMISSÃO\nDO MTR','N° MTR','TIPO DO RESÍDUO','PESO EMISSÃO MTR (kg)','QUANTIDADE DE BOMBONAS/CAÇAMBAS E BAGS','O BOLETIM DE MEDIÇÃO DA EMPRESA TRANSPORTADORA/DESTINADORA ESTÁ DE ACORDO COM A PESAGEM DO SHOPPING INDICADA NO MTR?','PESO RECEBIMENTO MTR (kg)','OBSERVAÇÕES'],
+        larguras:[26.42578125,28.7109375,23.7109375,22.85546875,18.42578125,22.7109375,34.85546875,25,65.5703125],
+        linha:(x,it)=>[it.tipo||'Orgânico',{v:num(it.pesoEmissao),s:4},
+          (/^\d+(?:[.,]\d+)?$/.test(String(it.quantidade==null?'':it.quantidade).trim())?num(it.quantidade):(it.quantidade||'')),conf(it),
+          num(it.pesoRecebimento)==null?'-':{v:num(it.pesoRecebimento),s:4},
+          it.obs||'Os resíduos não são pesados no shopping. O peso das bombonas são estimados.'],
+        totalCols:['E'],validacao:'G'},
+    };
+    const abas=[{nome:'Instruções',
+      linhas:[[{v:'CONTROLE DE MANIFESTOS E PESAGEM',s:5}],[],
+        [{v:'INSTRUÇÕES',s:6}],
+        [{v:'1. Esta planilha deve servir de controle para verificação das medições enviadas pelas empresas que coletam resíduos nos shoppings (Bruwil, CooperVerde, VideVerde, Santa Cecília, Grupo Urbam, etc);\n2. Na planilha "Recicláveis" os dados preenchidos em vermelho são um exemplo de como a planilha deve ser preenchida.\n3. Vocês podem criar novas abas para controle de outros tipos de resíduos (RSS, RCC, lâmpadas, eletrônicos, etc.) caso seja necessário.',s:9}]],
+      larguras:[26.42578125,28.7109375,23.7109375,22.85546875,18.42578125,22.7109375,54.7109375,20.7109375,57.85546875],
+      merges:['A1:P2','A3:P3','A4:P9'],alturas:{2:35.25,3:24.75}}];
+    Object.keys(defs).forEach(cat=>{
+      const def=defs[cat];
+      const linhas=[[{v:'CONTROLE DE MANIFESTOS E PESAGEM',s:5}],[],
+        [{v:tituloShopping,s:6}],
+        def.cab.map(c=>({v:c,s:7}))];
+      const merges=['A1:'+def.ultima+'2','A3:'+def.ultima+'3'];
+      usar.forEach(x=>{
+        const itens=x.itens.filter(it=>categoriaItem(x,it)===cat);
+        if(!itens.length)return;
+        const ini=linhas.length+1;
+        itens.forEach((it,i)=>{
+          const mtrNum=/^\d+$/.test(String(x.mtr).trim())?Number(x.mtr):String(x.mtr||'');
+          linhas.push([
+            i===0?{v:serialData(x.coleta),s:3}:null,
+            i===0?{v:serialData(x.emissao),s:3}:null,
+            i===0?mtrNum:null,
+            ...def.linha(x,it)]);
+        });
+        const fim=linhas.length;
+        if(fim>ini){merges.push('A'+ini+':A'+fim,'B'+ini+':B'+fim,'C'+ini+':C'+fim)}
       });
+      const primeiraDados=5, ultimaDados=linhas.length;
+      const total=[null,null,null,{v:'Total',s:6}];
+      const idxCol={E:4,F:5,G:6,H:7,I:8};
+      def.totalCols.forEach(letra=>{
+        const ci=idxCol[letra];
+        while(total.length<=ci)total.push(null);
+        let soma=0;
+        for(let r=primeiraDados;r<=ultimaDados;r++){const cel=linhas[r-1]&&linhas[r-1][ci];
+          const val=(cel&&typeof cel==='object')?cel.v:cel; if(typeof val==='number')soma+=val}
+        total[ci]=ultimaDados>=primeiraDados
+          ?{v:Math.round(soma*100)/100,s:11,f:'SUM('+letra+primeiraDados+':'+letra+ultimaDados+')'}
+          :{v:0,s:11};
+      });
+      linhas.push(total);
+      abas.push({nome:def.nome,linhas:linhas,larguras:def.larguras,merges:merges,
+        alturas:{1:21,2:35.25,3:24.75,4:def.alturaCab},
+        validacoes:[[def.validacao+'5:'+def.validacao+Math.max(5,ultimaDados),'"Sim,Não"']]});
     });
-    linhas.push(['','','','','TOTAL',Math.round(total*100)/100,'','','','']);
-    const blob=gerarXlsx([{nome:'Pesagens',linhas:linhas,larguras:[20,15,20,16,26,19,20,20,22,36]}]);
+    const blob=gerarXlsx(abas);
     const nome='ASAS - Controle de Pesagens '+mes.slice(5,7)+mes.slice(0,4)+'.xlsx';
     await baixar(blob,nome);
   }catch(e){alert('Não consegui exportar a planilha de pesagens: '+(e&&e.message||e))}
@@ -3707,6 +3876,487 @@ if(btnRec)btnRec.onclick=()=>{
   const campo=document.getElementById('pesMtr'); if(campo)campo.value=mtr;
   mostrarStatus(['MTR '+mtr+' reconhecido e preenchido.']);
 };
+})();
+</script>
+<script>
+// ---------- Modelo de notificação padrão por shopping (extraoficial) ----------
+// Cada shopping tem seu formato: insere PDF/Word, exclui/redefine quando
+// necessário. Guardado no aparelho (IndexedDB; localStorage como reserva).
+// Ao gerar, usa o modelo: Word com marcadores {{loja}} etc. preenchidos;
+// PDF do shopping com página da notificação acrescentada ao final.
+(function(){
+const LS_INDEX='kit13_modelos_notif_index';
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+const ler=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const gravar=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function shoppingPadrao(){
+  const salvo=localStorage.getItem('kitShopping'); if(salvo)return salvo;
+  const inp=[...document.querySelectorAll('input')].find(i=>/^Shopping /i.test(i.value||'')&&i.closest('.oculto'));
+  return inp?inp.value.trim():'Shopping Vila Velha';
+}
+// --- armazenamento ---
+function idb(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB)return rej(new Error('sem IndexedDB'));
+    const req=indexedDB.open('kit13_modelos_notif',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('modelos',{keyPath:'chave'});
+    req.onsuccess=()=>res(req.result); req.onerror=()=>rej(req.error);
+  });
+}
+async function idbOp(modo,fn){
+  const db=await idb();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction('modelos',modo), store=tx.objectStore('modelos');
+    const req=fn(store);
+    tx.oncomplete=()=>res(req?req.result:undefined);
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+const bufParaB64=buf=>{const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+const b64ParaBuf=b64=>{const s=atob(b64),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer};
+async function salvarModelo(registro){
+  registro.chave=norm(registro.shopping);
+  try{await idbOp('readwrite',st=>st.put(registro))}
+  catch(e){gravar('kit13_modelo_notif_'+registro.chave,Object.assign({},registro,{dados:undefined,b64:bufParaB64(registro.dados)}))}
+  const idx=ler(LS_INDEX,[]).filter(x=>x.chave!==registro.chave);
+  idx.push({chave:registro.chave,shopping:registro.shopping,nomeArquivo:registro.nomeArquivo,tipo:registro.tipo,atualizadoEm:registro.atualizadoEm});
+  gravar(LS_INDEX,idx);
+}
+async function obterModelo(shopping){
+  const chave=norm(shopping);
+  try{const r=await idbOp('readonly',st=>st.get(chave)); if(r)return r}catch(e){}
+  const r=ler('kit13_modelo_notif_'+chave,null);
+  if(r&&r.b64)return Object.assign({},r,{dados:b64ParaBuf(r.b64)});
+  return null;
+}
+async function excluirModelo(shopping){
+  const chave=norm(shopping);
+  try{await idbOp('readwrite',st=>st.delete(chave))}catch(e){}
+  localStorage.removeItem('kit13_modelo_notif_'+chave);
+  gravar(LS_INDEX,ler(LS_INDEX,[]).filter(x=>x.chave!==chave));
+}
+async function salvarArquivoModelo(shopping,file){
+  if(!/\.(pdf|docx|doc)$/i.test(file.name))throw new Error('Escolha o modelo em PDF ou Word (.pdf, .docx, .doc).');
+  const dados=await file.arrayBuffer();
+  const registro={shopping:String(shopping||'').trim()||shoppingPadrao(),nomeArquivo:file.name,
+    tipo:/\.pdf$/i.test(file.name)?'pdf':'docx',tamanho:file.size,
+    atualizadoEm:new Date().toISOString(),dados:dados};
+  await salvarModelo(registro);
+  return registro;
+}
+// --- zip (leitura) para Word modelo ---
+function inflarPuro(dados){
+  let pos=0,bitBuf=0,bitCnt=0;
+  const bits=n=>{while(bitCnt<n){bitBuf|=dados[pos++]<<bitCnt;bitCnt+=8}
+    const v=bitBuf&((1<<n)-1);bitBuf>>>=n;bitCnt-=n;return v};
+  function huffman(comprimentos){
+    const max=Math.max(...comprimentos),cont=new Array(max+1).fill(0);
+    comprimentos.forEach(l=>{if(l)cont[l]++});
+    const prox=new Array(max+1).fill(0);let codigo=0;
+    for(let i=1;i<=max;i++){codigo=(codigo+cont[i-1])<<1;prox[i]=codigo}
+    const mapa={};
+    comprimentos.forEach((l,sim)=>{if(l){mapa[l+':'+prox[l]++]=sim}});
+    return {max:max,mapa:mapa};
+  }
+  function decodifica(h){let codigo=0;
+    for(let l=1;l<=h.max;l++){codigo=(codigo<<1)|bits(1);
+      const sim=h.mapa[l+':'+codigo]; if(sim!==undefined)return sim}
+    throw new Error('Word modelo corrompido.')}
+  const LBASE=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LEXTRA=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DBASE=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DEXTRA=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const saida=[];
+  let final=false;
+  while(!final){
+    final=bits(1)===1;
+    const tipo=bits(2);
+    if(tipo===0){
+      bitBuf=0;bitCnt=0;
+      const len=dados[pos]|(dados[pos+1]<<8);pos+=4;
+      for(let i=0;i<len;i++)saida.push(dados[pos++]);
+      continue;
+    }
+    let litH,distH;
+    if(tipo===1){
+      const lit=new Array(288);
+      for(let i=0;i<144;i++)lit[i]=8;
+      for(let i=144;i<256;i++)lit[i]=9;
+      for(let i=256;i<280;i++)lit[i]=7;
+      for(let i=280;i<288;i++)lit[i]=8;
+      litH=huffman(lit); distH=huffman(new Array(32).fill(5));
+    }else if(tipo===2){
+      const hlit=bits(5)+257,hdist=bits(5)+1,hclen=bits(4)+4;
+      const ordem=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+      const compCodigo=new Array(19).fill(0);
+      for(let i=0;i<hclen;i++)compCodigo[ordem[i]]=bits(3);
+      const codigoH=huffman(compCodigo);
+      const comprimentos=[];
+      while(comprimentos.length<hlit+hdist){
+        const sim=decodifica(codigoH);
+        if(sim<16)comprimentos.push(sim);
+        else if(sim===16){const rep=3+bits(2),ant=comprimentos[comprimentos.length-1];
+          for(let i=0;i<rep;i++)comprimentos.push(ant)}
+        else if(sim===17){const rep=3+bits(3);for(let i=0;i<rep;i++)comprimentos.push(0)}
+        else{const rep=11+bits(7);for(let i=0;i<rep;i++)comprimentos.push(0)}
+      }
+      litH=huffman(comprimentos.slice(0,hlit));
+      distH=huffman(comprimentos.slice(hlit,hlit+hdist));
+    }else throw new Error('Word modelo corrompido.');
+    while(true){
+      const sim=decodifica(litH);
+      if(sim<256)saida.push(sim);
+      else if(sim===256)break;
+      else{
+        const li=sim-257,comprimento=LBASE[li]+bits(LEXTRA[li]);
+        const di=decodifica(distH),distancia=DBASE[di]+bits(DEXTRA[di]);
+        let ini=saida.length-distancia;
+        for(let i=0;i<comprimento;i++)saida.push(saida[ini++]);
+      }
+    }
+  }
+  return new Uint8Array(saida);
+}
+async function inflar(dados,metodo){
+  if(metodo===0)return dados;
+  if(metodo!==8)throw new Error('Word modelo com compressão não suportada.');
+  return inflarPuro(dados);
+}
+async function lerZip(buf){
+  const b=new Uint8Array(buf), dv=new DataView(buf), dec=new TextDecoder();
+  let eocd=-1;
+  for(let i=b.length-22;i>=Math.max(0,b.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('Arquivo Word inválido.');
+  const total=dv.getUint16(eocd+10,true); let off=dv.getUint32(eocd+16,true);
+  const entradas={};
+  for(let n=0;n<total;n++){
+    if(dv.getUint32(off,true)!==0x02014b50)break;
+    const metodo=dv.getUint16(off+10,true), tamComp=dv.getUint32(off+20,true);
+    const tamNome=dv.getUint16(off+28,true), tamExtra=dv.getUint16(off+30,true), tamCom=dv.getUint16(off+32,true);
+    const offLocal=dv.getUint32(off+42,true);
+    const nome=dec.decode(b.subarray(off+46,off+46+tamNome));
+    const tamNomeL=dv.getUint16(offLocal+26,true), tamExtraL=dv.getUint16(offLocal+28,true);
+    const ini=offLocal+30+tamNomeL+tamExtraL;
+    entradas[nome]=await inflar(b.subarray(ini,ini+tamComp),metodo);
+    off+=46+tamNome+tamExtra+tamCom;
+  }
+  return entradas;
+}
+const escXml=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function valores(d,shopping){
+  const fmtData=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
+  return {shopping:shopping,loja:d.loja||'',numero:(d.numero||1)+'ª',motivo:d.motivo||'',
+    data:fmtData(d.data),dataOcorrencia:fmtData(d.dataOcorrencia||d.data),
+    prazo:d.prazo?String(d.prazo):'',titulo:d.titulo||'',assina:d.assina||'',cargo:d.cargo||'',obs:d.obs||''};
+}
+function preencherMarcadores(xml,vals){
+  let achou=false;
+  Object.keys(vals).forEach(k=>{
+    [new RegExp('\\{\\{\\s*'+k+'\\s*\\}\\}','gi'),new RegExp('\\['+k.toUpperCase()+'\\]','g')].forEach(re=>{
+      if(re.test(xml)){achou=true;xml=xml.replace(re,escXml(vals[k]))}
+    });
+  });
+  return {xml:xml,achou:achou};
+}
+async function imagensDoFormulario(){
+  const imagens=[];
+  const telas=document.querySelectorAll('section.tela');
+  const inp=telas[2]?telas[2].querySelector('[data-fotos]'):null;
+  for(const f of [...(inp?inp.files:[])].slice(0,3)){
+    try{const bmp=await createImageBitmap(f);
+      const cv=document.createElement('canvas'),esc=Math.min(1,900/bmp.width);
+      cv.width=Math.round(bmp.width*esc);cv.height=Math.round(bmp.height*esc);
+      cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+      const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
+      imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'jpeg',w:cv.width,h:cv.height});
+    }catch(e){}
+  }
+  const cvAss=document.getElementById('canvasAssinatura');
+  if(cvAss&&cvAss.getContext&&cvAss.getContext('2d')){
+    try{const b=await new Promise(r=>cvAss.toBlob(r,'image/png'));
+      // só anexa se houver desenho (canvas não vazio)
+      const ctx=cvAss.getContext('2d'),px=ctx.getImageData(0,0,cvAss.width,cvAss.height).data;
+      let tem=false;for(let i=3;i<px.length;i+=4){if(px[i]){tem=true;break}}
+      if(tem)imagens.push({dados:new Uint8Array(await b.arrayBuffer()),ext:'png',w:640,h:300,assinatura:true});
+    }catch(e){}
+  }
+  return imagens;
+}
+async function gerarDocxComModelo(modelo,d){
+  const entradas=await lerZip(modelo.dados);
+  const dec=new TextDecoder(),enc=new TextEncoder();
+  if(!entradas['word/document.xml'])throw new Error('Word modelo sem documento.');
+  const vals=valores(d,modelo.shopping);
+  let achou=false;
+  Object.keys(entradas).filter(n=>/^word\/(document|header\d*|footer\d*)\.xml$/.test(n)).forEach(n=>{
+    const r=preencherMarcadores(dec.decode(entradas[n]),vals);
+    entradas[n]=enc.encode(r.xml); achou=achou||r.achou;
+  });
+  let doc=dec.decode(entradas['word/document.xml']);
+  const imagens=await imagensDoFormulario();
+  const par=t=>'<w:p><w:r><w:t xml:space="preserve">'+escXml(t)+'</w:t></w:r></w:p>';
+  let extras='';
+  if(!achou&&typeof textoNotif==='function')extras+=textoNotif(d).split('\n').map(par).join('');
+  if(imagens.length){
+    let rels=entradas['word/_rels/document.xml.rels']?dec.decode(entradas['word/_rels/document.xml.rels'])
+      :'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
+    let maior=0; rels.replace(/Id="rId(\d+)"/g,(m,n)=>{maior=Math.max(maior,+n);return m});
+    const imgXml=(im,rid)=>{const cx=5486400,cy=Math.round(cx*im.h/im.w);
+      return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+rid+'" name="Imagem '+rid+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img'+rid+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+rid+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'};
+    imagens.forEach((im,i)=>{
+      const rid=maior+1+i, nome='word/media/kit'+rid+'.'+im.ext;
+      entradas[nome]=im.dados;
+      rels=rels.replace('</Relationships>','<Relationship Id="rId'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/kit'+rid+'.'+im.ext+'"/></Relationships>');
+      extras+=imgXml(im,rid);
+    });
+    entradas['word/_rels/document.xml.rels']=enc.encode(rels);
+    let tipos=dec.decode(entradas['[Content_Types].xml']||new Uint8Array());
+    ['jpeg','png'].forEach(ext=>{
+      if(!new RegExp('Extension="'+ext+'"').test(tipos))
+        tipos=tipos.replace('</Types>','<Default Extension="'+ext+'" ContentType="image/'+ext+'"/></Types>');
+    });
+    entradas['[Content_Types].xml']=enc.encode(tipos);
+  }
+  if(extras){
+    if(/<w:sectPr[\s>]/.test(doc))doc=doc.replace(/<w:sectPr[\s>]/,extras+'$&');
+    else doc=doc.replace('</w:body>',extras+'</w:body>');
+    entradas['word/document.xml']=enc.encode(doc);
+  }
+  return _zipStore(Object.keys(entradas).map(nome=>({nome:nome,dados:entradas[nome]})));
+}
+// PDF modelo: acrescenta página com a notificação (atualização incremental)
+async function gerarPdfComModelo(modelo,d){
+  const orig=new Uint8Array(modelo.dados);
+  const txt=new TextDecoder('latin1').decode(orig);
+  const mRoot=txt.match(/\/Root\s+(\d+)\s+(\d+)\s+R/);
+  const mStart=[...txt.matchAll(/startxref\s+(\d+)/g)].pop();
+  const mSize=txt.match(/\/Size\s+(\d+)/);
+  const mPages=txt.match(/(\d+)\s+0\s+obj\s*<<[^>]*\/Type\s*\/Pages[^>]*>>/s) ||
+               txt.match(/(\d+)\s+0\s+obj[\s\S]{0,600}?\/Type\s*\/Pages[\s\S]{0,600}?\/Kids\s*\[([^\]]*)\][\s\S]{0,200}?\/Count\s+(\d+)/);
+  if(!mRoot||!mStart||!mPages)throw new Error('PDF modelo protegido/comprimido: não consegui acrescentar a página.');
+  const pagesObj=+mPages[1];
+  const trecho=txt.slice(txt.indexOf(mPages[0]),txt.indexOf(mPages[0])+1200);
+  const kids=(trecho.match(/\/Kids\s*\[([^\]]*)\]/)||[])[1]||'';
+  const count=+((trecho.match(/\/Count\s+(\d+)/)||[])[1]||0);
+  let prox=mSize?+mSize[1]:1000;
+  const enc=new TextEncoder();
+  const linhas=(typeof textoNotif==='function'?textoNotif(d):(d.numero+'ª NOTIFICAÇÃO — '+d.loja)).split('\n');
+  const escPdf=t=>t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')
+    .replace(/[^\x20-\x7E]/g,c=>{const mapa={'ª':'a','º':'o','—':'-','–':'-'};return mapa[c]||c.normalize('NFD').replace(/[\u0300-\u036f]/g,'')});
+  let conteudo='BT /F1 13 Tf 56 780 Td 18 TL ';
+  linhas.forEach((l,i)=>{conteudo+=(i?'T* ':'')+'('+escPdf(l)+') Tj '});
+  conteudo+='ET';
+  const objetos=[];
+  const addObj=corpo=>{const n=prox++;objetos.push({n:n,corpo:corpo});return n};
+  const fontN=addObj(enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'));
+  const imagens=await imagensDoFormulario();
+  const xobjs=[];
+  for(const im of imagens.filter(i=>i.ext==='jpeg')){
+    const cab=enc.encode('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.dados.length+' >>\nstream\n');
+    const fim=enc.encode('\nendstream');
+    const corpo=new Uint8Array(cab.length+im.dados.length+fim.length);
+    corpo.set(cab);corpo.set(im.dados,cab.length);corpo.set(fim,cab.length+im.dados.length);
+    xobjs.push({n:addObj(corpo),w:im.w,h:im.h});
+  }
+  let y=780-linhas.length*18-20;
+  xobjs.forEach((im,i)=>{
+    const w=420,h=Math.min(300,Math.round(w*im.h/im.w)); y-=h;
+    conteudo+=' q '+w+' 0 0 '+h+' 56 '+Math.max(40,y)+' cm /Im'+i+' Do Q'; y-=16;
+  });
+  const stream=enc.encode(conteudo);
+  const cabC=enc.encode('<< /Length '+stream.length+' >>\nstream\n'), fimC=enc.encode('\nendstream');
+  const corpoC=new Uint8Array(cabC.length+stream.length+fimC.length);
+  corpoC.set(cabC);corpoC.set(stream,cabC.length);corpoC.set(fimC,cabC.length+stream.length);
+  const contN=addObj(corpoC);
+  const recursos='/Font << /F1 '+fontN+' 0 R >>'+(xobjs.length?' /XObject << '+xobjs.map((im,i)=>'/Im'+i+' '+im.n+' 0 R').join(' ')+' >>':'');
+  const pageN=addObj(enc.encode('<< /Type /Page /Parent '+pagesObj+' 0 R /MediaBox [0 0 595 842] /Resources << '+recursos+' >> /Contents '+contN+' 0 R >>'));
+  objetos.push({n:pagesObj,corpo:enc.encode('<< /Type /Pages /Kids ['+kids.trim()+' '+pageN+' 0 R] /Count '+(count+1)+' >>')});
+  objetos.sort((a,b)=>a.n-b.n);
+  const partes=[orig]; let offset=orig.length;
+  if(orig[orig.length-1]!==10){partes.push(enc.encode('\n'));offset++}
+  const posicoes={};
+  objetos.forEach(o=>{
+    posicoes[o.n]=offset;
+    const cab=enc.encode(o.n+' 0 obj\n'), fim=enc.encode('\nendobj\n');
+    partes.push(cab,o.corpo,fim); offset+=cab.length+o.corpo.length+fim.length;
+  });
+  const xrefIni=offset;
+  let xref='xref\n';
+  // subseções contíguas
+  const nums=objetos.map(o=>o.n);
+  for(let i=0;i<nums.length;){
+    let j=i; while(j+1<nums.length&&nums[j+1]===nums[j]+1)j++;
+    xref+=nums[i]+' '+(j-i+1)+'\n';
+    for(let k=i;k<=j;k++)xref+=String(posicoes[nums[k]]).padStart(10,'0')+' 00000 n \n';
+    i=j+1;
+  }
+  xref+='trailer\n<< /Size '+prox+' /Root '+mRoot[1]+' '+mRoot[2]+' R /Prev '+mStart[1]+' >>\nstartxref\n'+xrefIni+'\n%%EOF';
+  partes.push(enc.encode(xref));
+  return new Blob(partes,{type:'application/pdf'});
+}
+async function gerarComModelo(modelo,d){
+  return modelo.tipo==='pdf'?gerarPdfComModelo(modelo,d):gerarDocxComModelo(modelo,d);
+}
+// --- área na tela de Notificações ---
+let modeloAtual=null;
+function shoppingSelecionado(){
+  const inp=document.getElementById('modeloNotifShopping');
+  return (inp&&inp.value.trim())||shoppingPadrao();
+}
+async function atualizarStatusModelo(){
+  const st=document.getElementById('modeloNotifStatus'); if(!st)return;
+  modeloAtual=await obterModelo(shoppingSelecionado());
+  const idx=ler(LS_INDEX,[]);
+  st.textContent=modeloAtual
+    ?'Modelo guardado: '+modeloAtual.nomeArquivo+' ('+modeloAtual.shopping+'). Ao gerar, a notificação usa este modelo.'
+    :'Nenhum modelo guardado para '+shoppingSelecionado()+'. Sem modelo, gera no formato padrão do Kit.';
+  const lista=document.getElementById('modeloNotifLista');
+  if(lista)lista.innerHTML=idx.length?idx.map(x=>'<div class="registro"><b>'+x.shopping+'</b><br><span class="mini">'+x.nomeArquivo+'</span></div>').join(''):'';
+  const btnBaixar=document.getElementById('salvarNotif');
+  if(btnBaixar)btnBaixar.textContent=modeloAtual&&modeloAtual.tipo==='pdf'?'Baixar notificação (PDF)':'Baixar Word (.docx)';
+}
+function montarArea(){
+  const btn=document.getElementById('salvarNotif'); if(!btn||document.getElementById('modeloNotifArea'))return;
+  const area=document.createElement('details');
+  area.id='modeloNotifArea'; area.style.marginTop='14px';
+  area.innerHTML='<summary>Modelo de notificação do shopping</summary>'+
+    '<label>Shopping</label><input id="modeloNotifShopping" value="">'+
+    '<label>PDF ou Word da notificação padrão</label>'+
+    '<input type="file" id="modeloNotifArquivo" accept=".pdf,.docx,.doc">'+
+    '<div class="linhaInfo" id="modeloNotifStatus"></div>'+
+    '<div class="grade"><button type="button" id="modeloNotifRedefinir">Redefinir modelo</button>'+
+    '<button type="button" id="modeloNotifExcluir">Excluir modelo</button>'+
+    '<button type="button" id="modeloNotifBaixar">Baixar modelo guardado</button></div>'+
+    '<div id="modeloNotifLista"></div>';
+  btn.parentNode.insertBefore(area,btn);
+  const inpShopping=area.querySelector('#modeloNotifShopping');
+  inpShopping.value=shoppingPadrao();
+  inpShopping.addEventListener('change',atualizarStatusModelo);
+  const inpArquivo=area.querySelector('#modeloNotifArquivo');
+  inpArquivo.addEventListener('change',async()=>{
+    const f=inpArquivo.files[0]; if(!f)return;
+    try{await salvarArquivoModelo(shoppingSelecionado(),f); await atualizarStatusModelo();
+      alert('Modelo guardado para '+shoppingSelecionado()+'.');
+    }catch(e){alert('Não consegui guardar o modelo: '+(e&&e.message||e))}
+    inpArquivo.value='';
+  });
+  area.querySelector('#modeloNotifRedefinir').onclick=()=>inpArquivo.click();
+  area.querySelector('#modeloNotifExcluir').onclick=async()=>{
+    const atual=await obterModelo(shoppingSelecionado());
+    if(!atual)return alert('Nenhum modelo guardado para '+shoppingSelecionado()+'.');
+    if(!confirm('Excluir o modelo de notificação de '+shoppingSelecionado()+' ('+atual.nomeArquivo+')?'))return;
+    await excluirModelo(shoppingSelecionado()); await atualizarStatusModelo();
+  };
+  area.querySelector('#modeloNotifBaixar').onclick=async()=>{
+    const atual=await obterModelo(shoppingSelecionado());
+    if(!atual)return alert('Nenhum modelo guardado para '+shoppingSelecionado()+'.');
+    await baixar(new Blob([atual.dados],{type:atual.tipo==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),atual.nomeArquivo);
+  };
+  atualizarStatusModelo();
+}
+montarArea();
+// gerar usando o modelo, quando houver (mantém registro/edição/histórico do fluxo atual)
+const gerarOriginal=window.gerarDocxNotif;
+if(typeof gerarOriginal==='function'){
+  window.gerarDocxNotif=async function(d){
+    const modelo=await obterModelo(shoppingSelecionado());
+    modeloAtual=modelo;
+    if(!modelo)return gerarOriginal(d);
+    try{return await gerarComModelo(modelo,d)}
+    catch(e){alert('Não consegui usar o modelo do shopping ('+(e&&e.message||e)+'). Gerando no formato padrão do Kit.');return gerarOriginal(d)}
+  };
+}
+const baixarOriginal=window.baixar;
+if(typeof baixarOriginal==='function'){
+  window.baixar=async function(blob,nome){
+    if(blob&&blob.type==='application/pdf'&&/\.docx$/i.test(nome))nome=nome.replace(/\.docx$/i,'.pdf');
+    return baixarOriginal(blob,nome);
+  };
+}
+window.__kitModeloNotif={salvarArquivo:salvarArquivoModelo,obter:obterModelo,excluir:excluirModelo,
+  gerarComModelo:gerarComModelo,atualizarStatus:atualizarStatusModelo};
+})();
+</script>
+<script>
+// ---------- Nome do shopping configurável ----------
+// Primeira entrada: pede o nome. Depois: configuração recolhida no fim do
+// Escritório (ou toque no nome no cabeçalho). Vale para cabeçalho, planilhas,
+// notificações e registros novos; registros antigos não são reescritos.
+(function(){
+const CHAVE='kitShopping';
+const atual=()=>(localStorage.getItem(CHAVE)||'').trim();
+window.__kitShoppingAtual=()=>atual()||'Shopping Vila Velha';
+function aplicar(){
+  const nome=atual();
+  const cab=document.getElementById('shoppingCabecalho');
+  if(cab){cab.textContent=(nome?nome+' · ':'')+'1.4';cab.style.cursor='pointer';cab.title='Configuração do shopping';}
+  document.querySelectorAll('.shoppingOculto').forEach(i=>{i.value=nome||'Shopping Vila Velha'});
+  const cfg=document.getElementById('nomeShoppingConfig');
+  if(cfg&&document.activeElement!==cfg)cfg.value=nome;
+  if(nome){const tela=document.getElementById('primeiraConfigShopping');if(tela){tela.remove();document.body.style.overflow='';}}
+  const modelo=document.getElementById('modeloNotifShopping');
+  if(modelo&&nome&&modelo.value!==nome){modelo.value=nome;modelo.dispatchEvent(new Event('change'));}
+}
+window.__kitAplicarShopping=aplicar;
+function definir(nome){
+  nome=String(nome||'').trim().replace(/\s+/g,' ');
+  if(!nome)return false;
+  localStorage.setItem(CHAVE,nome);
+  aplicar();
+  const tela=document.getElementById('primeiraConfigShopping');
+  if(tela)tela.remove();
+  document.body.style.overflow='';
+  return true;
+}
+window.__kitDefinirShopping=definir;
+
+// configuração reservada: recolhida no fim do Escritório
+const telas=document.querySelectorAll('section.tela');
+const escritorio=telas[3];
+let detalhes=null;
+if(escritorio){
+  detalhes=document.createElement('details');
+  detalhes.id='configShoppingReservada';
+  detalhes.className='card';
+  detalhes.innerHTML='<summary>Configuração</summary>'+
+    '<label>Nome do shopping</label>'+
+    '<input id="nomeShoppingConfig" placeholder="Ex.: Shopping Vila Velha" autocomplete="off">'+
+    '<button class="principal" type="button" id="salvarNomeShopping">Salvar nome do shopping</button>'+
+    '<div class="linhaInfo" id="configShoppingInfo"></div>';
+  escritorio.appendChild(detalhes);
+  detalhes.querySelector('#salvarNomeShopping').onclick=()=>{
+    const inp=detalhes.querySelector('#nomeShoppingConfig');
+    if(!definir(inp.value)){alert('Informe o nome do shopping.');inp.focus();return}
+    detalhes.querySelector('#configShoppingInfo').textContent='Nome atualizado. Vale para registros novos.';
+  };
+}
+// toque discreto no cabeçalho abre a configuração reservada
+const cab=document.getElementById('shoppingCabecalho');
+if(cab)cab.addEventListener('click',()=>{
+  const btn=document.querySelector('[data-ir="3"]'); if(btn)btn.click();
+  if(detalhes){detalhes.open=true;try{detalhes.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+});
+
+// primeira entrada: tela inicial simples pedindo o nome
+if(!atual()){
+  const tela=document.createElement('div');
+  tela.id='primeiraConfigShopping';
+  tela.setAttribute('role','dialog'); tela.setAttribute('aria-modal','true');
+  tela.style.cssText='position:fixed;inset:0;z-index:50;background:#eef5f9;display:flex;align-items:center;justify-content:center;padding:18px';
+  tela.innerHTML='<div class="card" style="width:100%;max-width:460px;margin:0">'+
+    '<h2 style="margin-top:0">Kit de Campo</h2>'+
+    '<label>Nome do shopping</label>'+
+    '<input id="nomeShoppingInicial" placeholder="Ex.: Shopping Vila Velha" autocomplete="off">'+
+    '<button class="principal" type="button" id="comecarKit">Começar</button></div>';
+  document.body.appendChild(tela);
+  document.body.style.overflow='hidden';
+  const inp=tela.querySelector('#nomeShoppingInicial');
+  const comecar=()=>{if(!definir(inp.value)){alert('Informe o nome do shopping.');inp.focus();}};
+  tela.querySelector('#comecarKit').onclick=comecar;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')comecar()});
+  try{inp.focus()}catch(e){}
+}
+aplicar();
 })();
 </script>
 </body></html>
