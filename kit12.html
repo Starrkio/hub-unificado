@@ -3006,7 +3006,8 @@ document.addEventListener('click',function(e){
 <script>
 // ===== Editar / apagar registros + histórico só no backup =====
 // Regra: histórico de edições/exclusões fica em chave própria e entra
-// SOMENTE no backup JSON. Nunca em planilha nem em documento gerado.
+// no backup JSON e na seção oculta de controle do .txt do relatório.
+// Nunca em planilha nem no Word gerado.
 (function(){
 const LS_HIST='kit12_historico_edicoes', LS_ANOT='kit12_anotacoes', LS_PES='kit12_pesagens';
 const ler=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
@@ -3341,7 +3342,7 @@ document.addEventListener('click',e=>{
   }
 });
 
-// ---------- Backup JSON (único lugar do histórico) ----------
+// ---------- Backup JSON + seção oculta do .txt (lugares do histórico) ----------
 function montarBackup(){
   return {app:'Kit de Campo',versao:'1.2',exportadoEm:new Date().toISOString(),
     dados:{visitas:clone(dados.visitas),notificacoes:clone(dados.notifs),
@@ -3393,7 +3394,175 @@ document.querySelectorAll('button').forEach(b=>{
   else if(/restaurar/i.test(t))b.onclick=()=>inpRestaurar.click();
 });
 
+
+// ---------- .txt do relatório: controle oculto no fim do arquivo ----------
+// O texto visível/copiável do rascunho continua limpo. Só o arquivo .txt
+// baixado ganha, depois de divisória clara, o registro de alterações.
+const MARCA_CONTROLE='\n\n============================================================\nCONTROLE INTERNO — ALTERAÇÕES, EDIÇÕES E EXCLUSÕES';
+function resumirValor(v){
+  if(v==null)return '—';
+  if(Array.isArray(v))return v.length?v.map(resumirValor).join('; '):'—';
+  if(typeof v==='object'){
+    const partes=Object.keys(v).filter(k=>k!=='id').map(k=>{
+      if(/foto|assinatura|imagem|dataurl/i.test(k)){
+        const q=Array.isArray(v[k])?v[k].length:(v[k]?1:0);
+        return k+': '+(q?q+' arquivo(s) omitido(s)':'—');
+      }
+      return k+': '+resumirValor(v[k]);
+    });
+    return partes.length?partes.join(' | '):'—';
+  }
+  let t=String(v);
+  if(/^data:/i.test(t))return '[arquivo omitido]';
+  if(t.length>220)t=t.slice(0,220)+'…';
+  return t;
+}
+function rotuloHistorico(h){
+  const tipos={'visita-coal':'visita COAL','notificacao':'notificação','anotacao-rapida':'anotação rápida','pesagem':'pesagem','contato':'contato','voltar-na-loja':'Voltar na loja'};
+  const acoes={'edicao':'Edição','exclusao':'Exclusão','criacao':'Criação'};
+  const ref=h.depois||h.antes||{};
+  const nome=ref.loja||ref.nome||ref.texto||(ref.mtr?'MTR '+ref.mtr:'')||'';
+  const numero=ref.numero?' '+ref.numero+'ª':'';
+  return (acoes[h.acao]||h.acao||'Alteração')+' de '+(tipos[h.tipo]||h.tipo||'registro')+(nome?' ('+nome+numero+')':'');
+}
+function secaoControleTxt(){
+  const linhas=[MARCA_CONTROLE,'(não faz parte do relatório — controle de alterações)',''];
+  const itens=clone(historico).sort((a,b)=>String(a.quando).localeCompare(String(b.quando)));
+  if(!itens.length){linhas.push('Nenhuma alteração, edição ou exclusão registrada.');return linhas.join('\n')}
+  linhas.push('Total de registros: '+itens.length,'');
+  itens.forEach(h=>{
+    let quando=h.quando||'';
+    const d=new Date(h.quando);
+    if(!isNaN(d))quando=d.toLocaleString('pt-BR');
+    linhas.push('- '+quando+' — '+rotuloHistorico(h));
+    linhas.push('  Antes: '+resumirValor(h.antes));
+    linhas.push('  Depois: '+(h.acao==='exclusao'?'apagado':resumirValor(h.depois)));
+  });
+  return linhas.join('\n');
+}
+function textoRelatorioTxt(){
+  const campo=$('#rascunho');
+  if(campo&&!campo.value.trim())$('#gerarRelatorio').click();
+  let base=campo?campo.value:'';
+  const corte=base.indexOf(MARCA_CONTROLE);
+  if(corte>=0)base=base.slice(0,corte);
+  return base.replace(/\s+$/,'')+secaoControleTxt()+'\n';
+}
+window.__kitTextoRelatorioTxt=textoRelatorioTxt;
+const btnBaixarRelatorio=$('#baixarRelatorio');
+if(btnBaixarRelatorio)btnBaixarRelatorio.onclick=()=>baixar(
+  new Blob([textoRelatorioTxt()],{type:'text/plain;charset=utf-8'}),
+  'relatorio-semanal-rascunho.txt');
+
 renderVisitas(); renderNotifs(); renderAnotacoes(); renderPesagens(); reverificacoes();
 })();
 
-</script></body></html>
+</script>
+<script>
+// ---------- Exportação de planilhas .xlsx (sem histórico de edições) ----------
+(function(){
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const escX=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const lerLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
+const dataBR=d=>{if(!d)return '';const p=String(d).slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(d)};
+function colLetra(n){let s='';n++;while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+function folhaXml(linhas,larguras){
+  const rows=linhas.map((linha,ri)=>'<row r="'+(ri+1)+'">'+linha.map((v,ci)=>{
+    const ref=colLetra(ci)+(ri+1), estilo=ri===0?' s="1"':'';
+    if(typeof v==='number'&&isFinite(v))return '<c r="'+ref+'"'+estilo+'><v>'+v+'</v></c>';
+    if(v==null||v==='')return '<c r="'+ref+'"'+estilo+'/>';
+    return '<c r="'+ref+'"'+estilo+' t="inlineStr"><is><t xml:space="preserve">'+escX(v)+'</t></is></c>';
+  }).join('')+'</row>').join('');
+  const cols=(larguras||[]).map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+   '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
+   (cols?'<cols>'+cols+'</cols>':'')+'<sheetData>'+rows+'</sheetData></worksheet>';
+}
+function gerarXlsx(abas){ // abas: [{nome,linhas,larguras}]
+  const enc=new TextEncoder();
+  const tipos='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    abas.map((a,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const relRaiz='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+    abas.map((a,i)=>'<sheet name="'+escX(a.nome.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>';
+  const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    abas.map((a,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+
+    '<Relationship Id="rId'+(abas.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1D5F81"/></patternFill></fill></fills>'+
+    '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs></styleSheet>';
+  const arquivos=[{nome:'[Content_Types].xml',dados:enc.encode(tipos)},{nome:'_rels/.rels',dados:enc.encode(relRaiz)},
+    {nome:'xl/workbook.xml',dados:enc.encode(wb)},{nome:'xl/_rels/workbook.xml.rels',dados:enc.encode(wbRels)},
+    {nome:'xl/styles.xml',dados:enc.encode(styles)}];
+  abas.forEach((a,i)=>arquivos.push({nome:'xl/worksheets/sheet'+(i+1)+'.xml',dados:enc.encode(folhaXml(a.linhas,a.larguras))}));
+  const zip=_zipStore(arquivos);
+  return new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function mesRef(datas){
+  const validas=datas.filter(d=>/^\d{4}-\d{2}/.test(String(d||''))).sort();
+  const base=validas.length?validas[validas.length-1].slice(0,7):new Date().toISOString().slice(0,7);
+  return base;
+}
+async function exportarPlanilhaCoal(){
+  try{
+    const dados=lerLS('kitCampo11',{visitas:[]});
+    const visitas=(dados.visitas||[]).slice().sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+    const mes=mesRef(visitas.map(v=>v.data));
+    const doMes=visitas.filter(v=>String(v.data||'').startsWith(mes));
+    const usar=doMes.length?doMes:visitas;
+    const cab=['Shopping','Loja','Nome','Cargo','Nº de orientações','Data','Status da separação','Coletor para orgânico','Separa orgânico/reciclável/rejeito','Papelão desmontado','Onde descarta','Óleo/vidro/lâmpada/pilha','Equipe sabe o procedimento','Dificuldade principal','Observado na loja','Orientações passadas','Combinado / pendências','Prazo de reverificação'];
+    const linhas=[cab];
+    usar.forEach(v=>{
+      const pessoas=(v.pessoas&&v.pessoas.length)?v.pessoas:[{}];
+      pessoas.forEach(p=>linhas.push(['Shopping Vila Velha',v.loja||'',p.nome||'',p.cargo||'',num(p.vezes)==null?(p.vezes||''):num(p.vezes),
+        dataBR(v.data),v.status||'',v.coletorOrganico||'',v.separa||'',v.papelao||'',v.onde||'',v.especiais||'',v.equipe||'',
+        v.dificuldade||'',v.observado||'',v.orientacoes||'',v.combinado||'',dataBR(v.prazo)]));
+    });
+    const blob=gerarXlsx([{nome:'Orientação ao Lojista',linhas:linhas,larguras:[20,24,22,20,14,12,16,16,24,18,24,24,22,26,42,36,36,16]}]);
+    const nome='ASAS - Controle de Orientação ao Lojista - Shopping Vila Velha - '+MESES[Number(mes.slice(5,7))-1]+' '+mes.slice(0,4)+'.xlsx';
+    await baixar(blob,nome);
+  }catch(e){alert('Não consegui exportar a planilha COAL: '+(e&&e.message||e))}
+}
+async function exportarPlanilhaPesagens(){
+  try{
+    const pesagens=lerLS('kit12_pesagens',[]);
+    const ordenadas=(Array.isArray(pesagens)?pesagens:[]).slice().sort((a,b)=>String(a.coleta||'').localeCompare(String(b.coleta||'')));
+    // mês do campo de fechamento, se preenchido; senão o mês mais recente com lançamento
+    const camposMes=[...document.querySelectorAll('input[type="month"]')].map(i=>i.value).filter(Boolean);
+    const mes=camposMes.length?camposMes[camposMes.length-1]:mesRef(ordenadas.map(x=>x.coleta));
+    const doMes=ordenadas.filter(x=>String(x.coleta||'').startsWith(mes));
+    const usar=doMes.length?doMes:ordenadas;
+    const cab=['Shopping','Data da coleta','Data de emissão do MTR','Nº MTR','Tipo de resíduo','Peso de emissão (kg)','Quantidade de unidades','Equipamento','Peso de recebimento (kg)','Observações'];
+    const linhas=[cab]; let total=0;
+    usar.forEach(x=>{
+      const itens=(x.itens&&x.itens.length)?x.itens:[{}];
+      itens.forEach(it=>{
+        const peso=num(it.pesoEmissao); if(peso!=null)total+=peso;
+        linhas.push(['Shopping Vila Velha',dataBR(x.coleta),dataBR(x.emissao),String(x.mtr||''),it.tipo||'',
+          peso==null?'':peso,num(it.quantidade)==null?(it.quantidade||''):num(it.quantidade),it.equipamento||'',
+          num(it.pesoRecebimento)==null?'':num(it.pesoRecebimento),it.obs||'']);
+      });
+    });
+    linhas.push(['','','','','TOTAL',Math.round(total*100)/100,'','','','']);
+    const blob=gerarXlsx([{nome:'Pesagens',linhas:linhas,larguras:[20,15,20,16,26,19,20,20,22,36]}]);
+    const nome='ASAS - Controle de Pesagens '+mes.slice(5,7)+mes.slice(0,4)+'.xlsx';
+    await baixar(blob,nome);
+  }catch(e){alert('Não consegui exportar a planilha de pesagens: '+(e&&e.message||e))}
+}
+window.__kitExportarPlanilhaCoal=exportarPlanilhaCoal;
+window.__kitExportarPlanilhaPesagens=exportarPlanilhaPesagens;
+window.__kitGerarXlsx=gerarXlsx;
+document.querySelectorAll('button').forEach(b=>{
+  const t=b.textContent.trim();
+  if(/^planilha coal/i.test(t))b.onclick=exportarPlanilhaCoal;
+  else if(/^planilha de pesagens/i.test(t)||/^exportar \.xlsx do m/i.test(t))b.onclick=exportarPlanilhaPesagens;
+});
+})();
+</script>
+</body></html>
